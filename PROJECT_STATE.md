@@ -6,11 +6,8 @@ T001 through T004-B are complete according to the project owner. They covered en
 
 ## Repository and task status
 
-- The local repository is initialized on `main`. T006 commit and push status will be recorded after verification.
-- `origin` is configured at [the TraceSQL GitHub repository](https://github.com/Shashwat1703/TraceSQL). Its current remote state has not yet been checked during T006.
-- **Latest completed task:** T005 — Minimal Project Foundation. Complete and verified locally.
-- **Current task:** T006 — Initial foundation commit and push. Owner-approved and in progress.
-- **Official lifecycle:** Understand, Plan, Build, Test, Review, Document, Ship, and Automate are all pending. Application implementation has not begun.
+- T006 completed. Git reported a successful push of `1da1267`. T007-A began on clean `main` at the same commit as the local `origin/main` tracking reference.
+- Understand is complete with owner approval recorded in [PROJECT_SPEC.md](PROJECT_SPEC.md). The owner approved T007-A through T007-C, including objectives, requirements boundaries, correctness constraints, fixture expectations and evaluation methods. Candidate capabilities still require evaluation and prioritization. Plan is next and has not started.
 
 ## Development environment
 

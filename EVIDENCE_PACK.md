@@ -6,7 +6,7 @@ Only official stage work counts toward lifecycle coverage. Preliminary environme
 
 ### Understand
 
-Pending.
+Complete with owner approval in T007-D. The [T007-A investigation](docs/discovery/problem-analysis.md) and [T007-B owner clarification](docs/discovery/owner-feedback.md) provide the discovery foundation. The [T007-C specification](PROJECT_SPEC.md) maps scenarios and candidate areas to stable requirements and records the owner's fixture policy and evaluation boundaries. Approval does not establish technical feasibility, SQL execution, cross-engine equivalence or measured productivity gains.
 
 ### Plan
 

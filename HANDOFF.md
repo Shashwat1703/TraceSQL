@@ -13,9 +13,9 @@ The owner spends time breaking complex SQL scripts into pieces to find where row
 
 ## Current position and next actions
 
-Earlier environment and Git setup are owner-reported. T005 completed and verified the local documentation and evidence foundation. T006 is approved and in progress. Record repository commit and push results only after verifying them. All official stages are pending, and technical requirements and architecture are not yet finalized. Technology choices, security design, and implementation scope are also open.
+Earlier environment and Git setup are owner-reported. T005 established the foundation and T006 pushed it as `1da1267`. T007 Understand is complete with owner approval recorded in [PROJECT_SPEC.md](PROJECT_SPEC.md). Plan is next and has not started. Candidate capabilities require evaluation and prioritization. Technical feasibility, security design, architecture and implementation priorities remain open.
 
-Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), and [TASKS.md](TASKS.md) before acting. The owner approved T006, the initial foundation commit and push. After T006, the next authorized task is Understand (T007). Plan is T008 and T009 depends on an approved plan.
+Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), and [TASKS.md](TASKS.md) before acting. The current task is T007, Understand. Plan is T008 and T009 depends on an approved plan.
 
 ## Evidence policy
 

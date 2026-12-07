@@ -7,3 +7,9 @@
 | T006 | GPT-6 Luna | Low | Reviewing and recording the approved foundation commit and push are routine Git operations with explicit steps. |
 
 The owner confirmed these actual model and reasoning selections in the T006 task request. The selections are owner-confirmed settings. The available execution record does not independently expose or verify the model configuration used by earlier sessions.
+
+T007-A selection stated by the owner: GPT-6.2 Astra with High reasoning for comparing SQL semantics, competitor capabilities and evidence quality. Verification of actual runtime settings is pending.
+
+T007-C recommendation from the task brief: GPT-6.2 Sol with Medium reasoning for consolidating accepted discovery and checking consistency. Actual settings are unconfirmed.
+
+T007-D selection: owner-confirmed GPT-6.2 Astra with High reasoning for the final requirements consistency check and lifecycle closeout.
