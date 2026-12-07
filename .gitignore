@@ -1,0 +1,42 @@
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node dependencies and build outputs
+node_modules/
+build/
+dist/
+*.egg-info/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+
+# Private datasets and temporary files
+private-data/
+data/private/
+tmp/
+temp/
+*.tmp
+
+# Local-only settings
+.local/
+.vscode/
+.idea/
+*.local.json
+*.local.toml
+*.local.yaml
+*.local.yml
