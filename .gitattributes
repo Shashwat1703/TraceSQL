@@ -1,0 +1,2 @@
+# The embedded newline is part of a quoted field in the independent CSV oracle.
+tests/feasibility/fixtures/typed/edge.csv text eol=lf
