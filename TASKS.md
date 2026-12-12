@@ -17,6 +17,14 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T007-A | Independent problem investigation | Reviewed by owner. |
 | T007-B | Owner clarification and requirements expansion | Accepted with T007-A as the discovery foundation. |
 | T007-C | Final requirements consolidation | Complete, accepted in T007-D. |
-| T007-D | Understand approval and Git checkpoint | Owner approval recorded, commit and push pending. |
-| T008 | Official Plan lifecycle stage | Next pending task, not started. |
-| T009 | Technical feasibility prototype | Pending, subject to the approved plan. |
+| T007-D | Understand approval and Git checkpoint | Complete. Commit `2cec2c6` verified locally. Push reported by owner and consistent with local tracking ref. |
+| T008 | Official Plan lifecycle stage | Complete with T009-E owner approval. |
+| T008-A | Independent technical and architecture evaluation | Reviewed by owner. General direction provisionally accepted with revisions. |
+| T008-B | Architecture challenge and provisional implementation plan | Provisional stack, P0–P2 priorities and refined feasibility gates documented. |
+| T009 | Technical feasibility prototype | Plan feasibility complete. Experiment 3 deferred. |
+| T009-A | Static parsing and dependency discovery | Owner-approved bounded pass. 24 tests passed. Build candidates recorded in project state. |
+| T009-B | Generic baseline preservation and contribution reconciliation | Owner-approved bounded pass. 33 native tests passed. Build candidates recorded in project state. |
+| T009-C | Typed file and population validation (experiment 4) | Bounded pass for explicit-schema CSV and same-engine Parquet. Owner approved. 40 typed tests and 97 combined passed. CSV is primary and Parquet is conditional. Exact-schema Parquet validation continues conditionally in Build. |
+| T009-D | Plan-stage containment and deployment feasibility (experiment 5) | Local Profile B feasibility with 23 focused and 120 combined tests passed. Owner approved the local Profile B evidence. Host gates and Profile A isolation remain open. |
+| T009-E | Final architecture approval and Plan closure | Owner approved. Plan complete. [Closeout checks](evidence/t009-e-plan-closure.md). |
+| T010-A | Build shared report contract and static vertical slice | Ready. [First Build task](docs/planning/implementation-plan.md#first-build-task). |

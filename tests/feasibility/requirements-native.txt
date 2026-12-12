@@ -1,0 +1,2 @@
+-r requirements-static.txt
+duckdb==2.0.1

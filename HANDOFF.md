@@ -13,9 +13,11 @@ The owner spends time breaking complex SQL scripts into pieces to find where row
 
 ## Current position and next actions
 
-Earlier environment and Git setup are owner-reported. T005 established the foundation and T006 pushed it as `1da1267`. T007 Understand is complete with owner approval recorded in [PROJECT_SPEC.md](PROJECT_SPEC.md). Plan is next and has not started. Candidate capabilities require evaluation and prioritization. Technical feasibility, security design, architecture and implementation priorities remain open.
+Understand and Plan are complete with owner approval. Build is ready at [T010-A](docs/planning/implementation-plan.md#first-build-task). Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), [TASKS.md](TASKS.md) and the [approved architecture](docs/planning/provisional-architecture.md) before acting.
 
-Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), and [TASKS.md](TASKS.md) before acting. The current task is T007, Understand. Plan is T008 and T009 depends on an approved plan.
+Start with the versioned report contract, shared static core and CLI, first representative fixture controls, and advisory CI. Preserve the verified pins and the generic local debugger on the P0 path. The [capability matrix](docs/planning/scope-priorities.md) states the verified grammar and proposed release limits.
+
+Target B with C and D fallbacks. Render Free is the first preview candidate at zero spend. Verify the account tier, resource fit and security gates ahead of separate deployment approval. Public arbitrary SQL execution and uploads remain disabled. Experiment 3 is deferred and needs separate owner authorization. [Closeout evidence](evidence/t009-e-plan-closure.md)
 
 ## Evidence policy
 

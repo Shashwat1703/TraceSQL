@@ -1,0 +1,1143 @@
+{
+  "changed": {
+    "absent_groups": [],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        "15.00",
+        "10.00",
+        "-5.00"
+      ],
+      [
+        [
+          "B"
+        ],
+        "11.25",
+        "11.25",
+        "0.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "S1",
+        "7.00",
+        "7.00",
+        "0.00"
+      ],
+      [
+        "S2",
+        "5.00",
+        null,
+        "-5.00"
+      ],
+      [
+        "S3",
+        "11.25",
+        "11.25",
+        "0.00"
+      ],
+      [
+        "S4",
+        "3.00",
+        "3.00",
+        "0.00"
+      ]
+    ],
+    "columns": [
+      [
+        "zone",
+        "VARCHAR"
+      ],
+      [
+        "units",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter population",
+    "comparator_source": "before_filter",
+    "comparator_total": "26.25",
+    "fixture_sha256": "2cea6e7f142ec761bc0d697fa27dbaa6f93d61b85749efbc8d873f7285b52975",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "join": null,
+    "key": "scan_id",
+    "matches": null,
+    "missing": [
+      "S2"
+    ],
+    "net": "-5.00",
+    "new_groups": [],
+    "observed_total": "21.25",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 3,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 3
+    },
+    "query": "warehouse.sql",
+    "reference": null,
+    "right_input": null,
+    "rows": [
+      [
+        "A",
+        "10.00"
+      ],
+      [
+        "B",
+        "11.25"
+      ]
+    ],
+    "setup_sha256": "25114573f397f964e05f7c5197698c595719d30b7c3e6bb6f9ee4136485b3fbf",
+    "where": {
+      "false": 1,
+      "true": 3,
+      "unknown": 0
+    }
+  },
+  "duplicate": {
+    "absent_groups": [
+      [
+        "B"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        "22.00",
+        "17.00",
+        "-5.00"
+      ],
+      [
+        [
+          "B"
+        ],
+        "11.00",
+        null,
+        "-11.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "S1",
+        "14.00",
+        "14.00",
+        "0.00"
+      ],
+      [
+        "S2",
+        "5.00",
+        null,
+        "-5.00"
+      ],
+      [
+        "S3",
+        "11.00",
+        null,
+        "-11.00"
+      ],
+      [
+        "S4",
+        "3.00",
+        "3.00",
+        "0.00"
+      ]
+    ],
+    "columns": [
+      [
+        "zone",
+        "VARCHAR"
+      ],
+      [
+        "units",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter population",
+    "comparator_source": "before_filter",
+    "comparator_total": "33.00",
+    "fixture_sha256": "2cea6e7f142ec761bc0d697fa27dbaa6f93d61b85749efbc8d873f7285b52975",
+    "groups_reconciled": true,
+    "identity": "key buckets only",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {
+        "S1": 2
+      },
+      "rows": 5
+    },
+    "join": null,
+    "key": "scan_id",
+    "matches": null,
+    "missing": [
+      "S2",
+      "S3"
+    ],
+    "net": "-16.00",
+    "new_groups": [],
+    "observed_total": "17.00",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {
+        "S1": 2
+      },
+      "rows": 3
+    },
+    "query": "warehouse.sql",
+    "reference": null,
+    "right_input": null,
+    "rows": [
+      [
+        "A",
+        "17.00"
+      ]
+    ],
+    "setup_sha256": "362e5c6d7da9b0e06389a9e116c2e143a4cb9cf40b972a9bab8ed9f7d03a3579",
+    "where": {
+      "false": 1,
+      "true": 3,
+      "unknown": 1
+    }
+  },
+  "extra_mapping": {
+    "absent_groups": [
+      [
+        "2026-11-01",
+        "P001",
+        "UNMAPPED"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "2026-11-01",
+          "P001",
+          "North"
+        ],
+        "15000.00",
+        "30000.00",
+        "15000.00"
+      ],
+      [
+        [
+          "2026-11-01",
+          "P001",
+          "UNMAPPED"
+        ],
+        "20000.00",
+        null,
+        "-20000.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "T001",
+        "10000.00",
+        "20000.00",
+        "10000.00"
+      ],
+      [
+        "T002",
+        "20000.00",
+        null,
+        "-20000.00"
+      ],
+      [
+        "T003",
+        "5000.00",
+        "10000.00",
+        "5000.00"
+      ]
+    ],
+    "columns": [
+      [
+        "sales_month",
+        "DATE"
+      ],
+      [
+        "product",
+        "VARCHAR"
+      ],
+      [
+        "territory",
+        "VARCHAR"
+      ],
+      [
+        "total",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "A07 fixture policy",
+    "comparator_source": "supplied contributions",
+    "comparator_total": "35000.00",
+    "fixture_sha256": "24f7cabe2b98236d8e37c64807fb61f7e0e2ff0a4dffeba6c7fb0c7f7fccb582",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 3,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 3
+    },
+    "join": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {
+        "T001": 2,
+        "T003": 2
+      },
+      "rows": 4
+    },
+    "key": "tx_id",
+    "matches": {
+      "T001": 2,
+      "T002": 0,
+      "T003": 2
+    },
+    "missing": [
+      "T002"
+    ],
+    "net": "-5000.00",
+    "new_groups": [],
+    "observed_total": "30000.00",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {
+        "T001": 2,
+        "T003": 2
+      },
+      "rows": 4
+    },
+    "query": "sales.sql",
+    "reference": [
+      [
+        "T001",
+        [
+          "2026-11-01",
+          "P001",
+          "North"
+        ],
+        "10000.00"
+      ],
+      [
+        "T002",
+        [
+          "2026-11-01",
+          "P001",
+          "UNMAPPED"
+        ],
+        "20000.00"
+      ],
+      [
+        "T003",
+        [
+          "2026-11-01",
+          "P001",
+          "North"
+        ],
+        "5000.00"
+      ]
+    ],
+    "right_input": {
+      "null_join_keys": 0,
+      "rows": 4
+    },
+    "rows": [
+      [
+        "2026-11-01",
+        "P001",
+        "North",
+        "30000.00"
+      ]
+    ],
+    "setup_sha256": "9c36f172ac867a35a616fdf55c8c594e8c4f79a2861431fb2d4b608301b11c33",
+    "where": null
+  },
+  "left": {
+    "absent_groups": [],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        [
+          "B"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        [
+          "C"
+        ],
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        [
+          "D"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    "by_key": [
+      [
+        "K1",
+        null,
+        null,
+        null
+      ],
+      [
+        "K2",
+        null,
+        null,
+        null
+      ],
+      [
+        "K3",
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        "K4",
+        null,
+        null,
+        null
+      ]
+    ],
+    "columns": [
+      [
+        "lane",
+        "VARCHAR"
+      ],
+      [
+        "billed",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter join output",
+    "comparator_source": "before_filter",
+    "comparator_total": "0.00",
+    "fixture_sha256": "2c057d3de1f54af4a13c8f9e51fbe2f921a96958a7caade207cc6375d404999a",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "join": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "key": "booking_id",
+    "matches": {
+      "K1": 1,
+      "K2": 0,
+      "K3": 1,
+      "K4": 0
+    },
+    "missing": [],
+    "net": "0.00",
+    "new_groups": [],
+    "observed_total": "0.00",
+    "ordered": true,
+    "output": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "query": "left.sql",
+    "reference": null,
+    "right_input": {
+      "null_join_keys": 1,
+      "rows": 3
+    },
+    "rows": [
+      [
+        "A",
+        null
+      ],
+      [
+        "B",
+        null
+      ],
+      [
+        "C",
+        "0.00"
+      ],
+      [
+        "D",
+        null
+      ]
+    ],
+    "setup_sha256": "d5274e7279653f87bbc3ab459879f9c166ff38667eb7c8da46310613f0ebd7be",
+    "where": null
+  },
+  "left_filter": {
+    "absent_groups": [
+      [
+        "A"
+      ],
+      [
+        "B"
+      ],
+      [
+        "D"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        [
+          "B"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        [
+          "C"
+        ],
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        [
+          "D"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    "by_key": [
+      [
+        "K1",
+        null,
+        null,
+        null
+      ],
+      [
+        "K2",
+        null,
+        null,
+        null
+      ],
+      [
+        "K3",
+        "0.00",
+        "0.00",
+        "0.00"
+      ],
+      [
+        "K4",
+        null,
+        null,
+        null
+      ]
+    ],
+    "columns": [
+      [
+        "lane",
+        "VARCHAR"
+      ],
+      [
+        "billed",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter join output",
+    "comparator_source": "before_filter",
+    "comparator_total": "0.00",
+    "fixture_sha256": "c483afc582175ad340d5e6dfa874c5950285c5ab9b88ead6f700bfdb8e68bc39",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "join": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "key": "booking_id",
+    "matches": {
+      "K1": 1,
+      "K2": 0,
+      "K3": 1,
+      "K4": 0
+    },
+    "missing": [
+      "K1",
+      "K2",
+      "K4"
+    ],
+    "net": "0.00",
+    "new_groups": [],
+    "observed_total": "0.00",
+    "ordered": true,
+    "output": {
+      "distinct_keys": 1,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 1
+    },
+    "query": "left_filter.sql",
+    "reference": null,
+    "right_input": {
+      "null_join_keys": 1,
+      "rows": 3
+    },
+    "rows": [
+      [
+        "C",
+        "0.00"
+      ]
+    ],
+    "setup_sha256": "d5274e7279653f87bbc3ab459879f9c166ff38667eb7c8da46310613f0ebd7be",
+    "where": {
+      "false": 1,
+      "true": 1,
+      "unknown": 2
+    }
+  },
+  "null_key": {
+    "absent_groups": [
+      [
+        "B"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        "15.00",
+        "10.00",
+        "-5.00"
+      ],
+      [
+        [
+          "B"
+        ],
+        "11.00",
+        null,
+        "-11.00"
+      ],
+      [
+        [
+          "C"
+        ],
+        "1.25",
+        "1.25",
+        "0.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "S1",
+        "7.00",
+        "7.00",
+        "0.00"
+      ],
+      [
+        "S2",
+        "5.00",
+        null,
+        "-5.00"
+      ],
+      [
+        "S3",
+        "11.00",
+        null,
+        "-11.00"
+      ],
+      [
+        "S4",
+        "3.00",
+        "3.00",
+        "0.00"
+      ],
+      [
+        null,
+        "1.25",
+        "1.25",
+        "0.00"
+      ]
+    ],
+    "columns": [
+      [
+        "zone",
+        "VARCHAR"
+      ],
+      [
+        "units",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter population",
+    "comparator_source": "before_filter",
+    "comparator_total": "27.25",
+    "fixture_sha256": "2cea6e7f142ec761bc0d697fa27dbaa6f93d61b85749efbc8d873f7285b52975",
+    "groups_reconciled": true,
+    "identity": "key buckets only",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 1,
+      "repeated": {},
+      "rows": 5
+    },
+    "join": null,
+    "key": "scan_id",
+    "matches": null,
+    "missing": [
+      "S2",
+      "S3"
+    ],
+    "net": "-16.00",
+    "new_groups": [],
+    "observed_total": "11.25",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 2,
+      "null_keys": 1,
+      "repeated": {},
+      "rows": 3
+    },
+    "query": "warehouse.sql",
+    "reference": null,
+    "right_input": null,
+    "rows": [
+      [
+        "A",
+        "10.00"
+      ],
+      [
+        "C",
+        "1.25"
+      ]
+    ],
+    "setup_sha256": "f116cc3b8947e168c697594d9a2436290c834ee0d5b99eb61190488ec1df9472",
+    "where": {
+      "false": 1,
+      "true": 3,
+      "unknown": 1
+    }
+  },
+  "renamed": {
+    "absent_groups": [
+      [
+        "B"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        "15.00",
+        "10.00",
+        "-5.00"
+      ],
+      [
+        [
+          "B"
+        ],
+        "11.00",
+        null,
+        "-11.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "S1",
+        "7.00",
+        "7.00",
+        "0.00"
+      ],
+      [
+        "S2",
+        "5.00",
+        null,
+        "-5.00"
+      ],
+      [
+        "S3",
+        "11.00",
+        null,
+        "-11.00"
+      ],
+      [
+        "S4",
+        "3.00",
+        "3.00",
+        "0.00"
+      ]
+    ],
+    "columns": [
+      [
+        "sector",
+        "VARCHAR"
+      ],
+      [
+        "kept",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter population",
+    "comparator_source": "before_filter",
+    "comparator_total": "26.00",
+    "fixture_sha256": "043c52abd3227d4c732474c0542f2af388d52b907a82bd1fa7576c10a856f9a9",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "join": null,
+    "key": "event_id",
+    "matches": null,
+    "missing": [
+      "S2",
+      "S3"
+    ],
+    "net": "-16.00",
+    "new_groups": [],
+    "observed_total": "10.00",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 2
+    },
+    "query": "renamed.sql",
+    "reference": null,
+    "right_input": null,
+    "rows": [
+      [
+        "A",
+        "10.00"
+      ]
+    ],
+    "setup_sha256": "0eb167ecb2a4deadc039316aee331a6a52fad1905103211367260ea6bd7e1e36",
+    "where": {
+      "false": 1,
+      "true": 2,
+      "unknown": 1
+    }
+  },
+  "sales": {
+    "absent_groups": [
+      [
+        "2026-11-01",
+        "P001",
+        "UNMAPPED"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "2026-11-01",
+          "P001",
+          "North"
+        ],
+        "15000.00",
+        "25000.00",
+        "10000.00"
+      ],
+      [
+        [
+          "2026-11-01",
+          "P001",
+          "UNMAPPED"
+        ],
+        "20000.00",
+        null,
+        "-20000.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "T001",
+        "10000.00",
+        "20000.00",
+        "10000.00"
+      ],
+      [
+        "T002",
+        "20000.00",
+        null,
+        "-20000.00"
+      ],
+      [
+        "T003",
+        "5000.00",
+        "5000.00",
+        "0.00"
+      ]
+    ],
+    "columns": [
+      [
+        "sales_month",
+        "DATE"
+      ],
+      [
+        "product",
+        "VARCHAR"
+      ],
+      [
+        "territory",
+        "VARCHAR"
+      ],
+      [
+        "total",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "A07 fixture policy",
+    "comparator_source": "supplied contributions",
+    "comparator_total": "35000.00",
+    "fixture_sha256": "24f7cabe2b98236d8e37c64807fb61f7e0e2ff0a4dffeba6c7fb0c7f7fccb582",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 3,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 3
+    },
+    "join": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {
+        "T001": 2
+      },
+      "rows": 3
+    },
+    "key": "tx_id",
+    "matches": {
+      "T001": 2,
+      "T002": 0,
+      "T003": 1
+    },
+    "missing": [
+      "T002"
+    ],
+    "net": "-10000.00",
+    "new_groups": [],
+    "observed_total": "25000.00",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {
+        "T001": 2
+      },
+      "rows": 3
+    },
+    "query": "sales.sql",
+    "reference": [
+      [
+        "T001",
+        [
+          "2026-11-01",
+          "P001",
+          "North"
+        ],
+        "10000.00"
+      ],
+      [
+        "T002",
+        [
+          "2026-11-01",
+          "P001",
+          "UNMAPPED"
+        ],
+        "20000.00"
+      ],
+      [
+        "T003",
+        [
+          "2026-11-01",
+          "P001",
+          "North"
+        ],
+        "5000.00"
+      ]
+    ],
+    "right_input": {
+      "null_join_keys": 0,
+      "rows": 3
+    },
+    "rows": [
+      [
+        "2026-11-01",
+        "P001",
+        "North",
+        "25000.00"
+      ]
+    ],
+    "setup_sha256": "d8b2a098ae3256c32e0da4d232beca4e6c9448b000cd16c4b305449cdfcfd2de",
+    "where": null
+  },
+  "warehouse": {
+    "absent_groups": [
+      [
+        "B"
+      ]
+    ],
+    "baseline_equal": true,
+    "by_group": [
+      [
+        [
+          "A"
+        ],
+        "15.00",
+        "10.00",
+        "-5.00"
+      ],
+      [
+        [
+          "B"
+        ],
+        "11.00",
+        null,
+        "-11.00"
+      ]
+    ],
+    "by_key": [
+      [
+        "S1",
+        "7.00",
+        "7.00",
+        "0.00"
+      ],
+      [
+        "S2",
+        "5.00",
+        null,
+        "-5.00"
+      ],
+      [
+        "S3",
+        "11.00",
+        null,
+        "-11.00"
+      ],
+      [
+        "S4",
+        "3.00",
+        "3.00",
+        "0.00"
+      ]
+    ],
+    "columns": [
+      [
+        "zone",
+        "VARCHAR"
+      ],
+      [
+        "units",
+        "DECIMAL(38,2)"
+      ]
+    ],
+    "comparator": "pre-filter population",
+    "comparator_source": "before_filter",
+    "comparator_total": "26.00",
+    "fixture_sha256": "2cea6e7f142ec761bc0d697fa27dbaa6f93d61b85749efbc8d873f7285b52975",
+    "groups_reconciled": true,
+    "identity": "unique input key",
+    "input": {
+      "distinct_keys": 4,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 4
+    },
+    "join": null,
+    "key": "scan_id",
+    "matches": null,
+    "missing": [
+      "S2",
+      "S3"
+    ],
+    "net": "-16.00",
+    "new_groups": [],
+    "observed_total": "10.00",
+    "ordered": false,
+    "output": {
+      "distinct_keys": 2,
+      "null_keys": 0,
+      "repeated": {},
+      "rows": 2
+    },
+    "query": "warehouse.sql",
+    "reference": null,
+    "right_input": null,
+    "rows": [
+      [
+        "A",
+        "10.00"
+      ]
+    ],
+    "setup_sha256": "4debc321b98a3081b80cc5609e4728cf639dd8bb85b36b0c5a5e286d64e25dc5",
+    "where": {
+      "false": 1,
+      "true": 2,
+      "unknown": 1
+    }
+  }
+}

@@ -16,3 +16,17 @@ Add links to original session records, command results, commits, or workflow run
 T007-C used requirements synthesis and arithmetic reconciliation to connect the 19 original scenarios and 16 expanded areas to the [specification](../PROJECT_SPEC.md). The grouped expectations and transaction changes are calculated references for future verification.
 
 T007-D used a final specification consistency review and verified owner approval against the approved discovery foundation. The [specification](../PROJECT_SPEC.md) now records the lifecycle closure and keeps technical evidence limits explicit.
+
+T008-A used local Git inspection and primary-source web research. Comparing the two engines' documented decimal division rules identified a concrete negative control for translation. Reviewing host documentation distinguished a request deadline from job termination. The [protocols](../docs/planning/feasibility-experiments.md) turn both findings into proposed checks.
+
+T008-B used primary-source web research to check provider entitlements and containment offerings, then converted owner feedback into testable decisions. The [revised architecture](../docs/planning/provisional-architecture.md) distinguishes Docker Space eligibility from compute-hour cost and independent reference access from local feasibility.
+
+T009-A used a repo-local environment, a narrowly scoped PyPI download, a small synthetic scope-analysis probe and actual pytest execution. The [experiment record](t009-a-static.md) includes the sequence of failures and corrections, and separate results for the short, long-chain and enterprise scripts.
+
+T009-B used SQLGlot inspection, DuckDB read-only transactions, independent pytest assertions and generated SQL replay. The [native evidence](t009-b-native.md) shows how matching join counts concealed changed contributors and why an ordinary equality join's match indicator must be independent of a nullable measure.
+
+T009-C used explicit-schema file fixtures, independent typed references and existing diagnostic regression checks. The [typed-file evidence](t009-c-typed-files.md) shows how a partial extract can retain the same baseline output while changing the diagnostic population.
+
+T009-D used disposable local workers, synthetic canaries and targeted official provider documentation. The [containment record](t009-d-containment.md) distinguishes the local admission, engine and supervision results from the unverified OS and provider controls.
+
+T009-E used Git review, regression reruns and repository checks to consolidate the approved Plan from measured feasibility results. See the [closeout record](t009-e-plan-closure.md).

@@ -1,0 +1,55 @@
+& .\.venv\Scripts\python.exe -m pytest -q -s tests/feasibility/test_release_controls.py --tb=short --durations=5
+static: {'status': 'ok', 'cpu_ms': 140.62, 'response_bytes': 383, 'exit_code': 0, 'wall_ms': 292.0, 'cleaned': True} input_bytes 25
+.static: {'status': 'ok', 'cpu_ms': 156.25, 'response_bytes': 316, 'exit_code': 0, 'wall_ms': 280.49, 'cleaned': True} input_bytes 33
+.static: {'status': 'ok', 'cpu_ms': 171.88, 'response_bytes': 12135, 'exit_code': 0, 'wall_ms': 290.57, 'cleaned': True} input_bytes 5984
+.request rejected: static SQL byte limit or type
+.request rejected: encoded request byte limit
+.static rejected: static statement limit
+.static rejected: static delimiter depth limit
+.static rejected: static token limit
+.static rejected: static tokenization failed
+.static rejected: unbalanced static delimiters
+.scenario rejected: request fields or mode
+.scenario rejected: request fields or mode
+.scenario rejected: request fields or mode
+.scenario rejected: unknown scenario or variant
+.scenario rejected: unknown scenario or variant
+.scenario rejected: unknown scenario or variant
+.live scenario: {'status': 'ok', 'report': {'scenario': 'warehouse', 'variant': 'full', 'execution': 'live synthetic', 'input': {'rows': 4, 'distinct_keys': 4, 'null_keys': 0, 'repeated': {}}, 'output': {'rows': 2, 'distinct_keys': 2, 'null_keys': 0, 'repeated': {}}, 'where': {'true': 2, 'false': 1, 'unknown': 1}, 'matches': None, 'net': '-16.00', 'baseline_rows': [['A', '10.00']], 'baseline_equal': True, 'groups_reconciled': True}, 'cpu_ms': 281.25, 'response_bytes': 438, 'exit_code': 0, 'wall_ms': 535.92, 'cleaned': True}
+.live scenario: {'status': 'ok', 'report': {'scenario': 'warehouse', 'variant': 'changed', 'execution': 'live synthetic', 'input': {'rows': 4, 'distinct_keys': 4, 'null_keys': 0, 'repeated': {}}, 'output': {'rows': 3, 'distinct_keys': 3, 'null_keys': 0, 'repeated': {}}, 'where': {'true': 3, 'false': 1, 'unknown': 0}, 'matches': None, 'net': '-5.00', 'baseline_rows': [['A', '10.00'], ['B', '11.25']], 'baseline_equal': True, 'groups_reconciled': True}, 'cpu_ms': 312.5, 'response_bytes': 455, 'exit_code': 0, 'wall_ms': 530.48, 'cleaned': True}
+.live scenario: {'status': 'ok', 'report': {'scenario': 'sales', 'variant': 'full', 'execution': 'live synthetic', 'input': {'rows': 3, 'distinct_keys': 3, 'null_keys': 0, 'repeated': {}}, 'output': {'rows': 3, 'distinct_keys': 2, 'null_keys': 0, 'repeated': {'T001': 2}}, 'where': None, 'matches': {'T001': 2, 'T003': 1, 'T002': 0}, 'net': '-10000.00', 'baseline_rows': [['2026-11-01', 'P001', 'North', '25000.00']], 'baseline_equal': True, 'groups_reconciled': True}, 'cpu_ms': 281.25, 'response_bytes': 471, 'exit_code': 0, 'wall_ms': 478.9, 'cleaned': True}
+.timeout {'status': 'timeout', 'canary_started': True, 'exit_code': 1, 'wall_ms': 2039.7, 'cleaned': True} recovery_ms 298.92
+.crash {'status': 'worker_error', 'exit_code': 3, 'wall_ms': 157.28, 'cleaned': True} recovery_ms 321.14
+.output {'status': 'rejected', 'reason': 'output byte limit', 'response_bytes': 53, 'exit_code': 0, 'wall_ms': 182.69, 'cleaned': True} recovery_ms 345.24
+.engine settings: (False, False, False, False, True, 1, '64.0 MiB', '')
+engine denied: external file read PermissionException
+engine denied: external file write PermissionException
+engine denied: external extension load PermissionException
+engine denied: settings change InvalidInputException
+engine denied: external access re-enable InvalidInputException
+engine denied: table write TransactionException
+.
+============================= slowest 5 durations =============================
+2.34s call     tests/feasibility/test_release_controls.py::test_cleanup_and_recovery[timeout-timeout-2]
+0.54s call     tests/feasibility/test_release_controls.py::test_live_synthetic_worker[warehouse-full--16.00-2]
+0.53s call     tests/feasibility/test_release_controls.py::test_live_synthetic_worker[warehouse-changed--5.00-3]
+0.53s call     tests/feasibility/test_release_controls.py::test_cleanup_and_recovery[output-rejected-10]
+0.48s call     tests/feasibility/test_release_controls.py::test_cleanup_and_recovery[crash-worker_error-10]
+23 passed in 7.70s
+Exit code: 0
+
+& .\.venv\Scripts\python.exe -m pytest -q tests/feasibility --tb=short --durations=5
+........................................................................ [ 60%]
+................................................                         [100%]
+============================= slowest 5 durations =============================
+2.33s call     tests/feasibility/test_release_controls.py::test_cleanup_and_recovery[timeout-timeout-2]
+0.49s call     tests/feasibility/test_release_controls.py::test_cleanup_and_recovery[crash-worker_error-10]
+0.46s call     tests/feasibility/test_release_controls.py::test_cleanup_and_recovery[output-rejected-10]
+0.44s call     tests/feasibility/test_release_controls.py::test_live_synthetic_worker[sales-full--10000.00-3]
+0.41s call     tests/feasibility/test_release_controls.py::test_live_synthetic_worker[warehouse-full--16.00-2]
+120 passed in 11.85s
+Exit code: 0
+
+& .\.venv\Scripts\python.exe -m pip check
+No broken requirements found.
+Exit code: 0

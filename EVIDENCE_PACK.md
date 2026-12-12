@@ -10,11 +10,11 @@ Complete with owner approval in T007-D. The [T007-A investigation](docs/discover
 
 ### Plan
 
-Pending.
+Complete with owner approval in T009-E. T008-A delivered the [independent evaluation](docs/planning/technical-evaluation.md) and [alternatives](docs/planning/architecture-options.md). The final [architecture decision](docs/planning/provisional-architecture.md), [release matrix](docs/planning/scope-priorities.md) and [roadmap](docs/planning/implementation-plan.md) consolidate T008-B and the feasibility results. The [experiment index](docs/planning/feasibility-experiments.md) links actual outcomes of experiments 1, 2, 4 and the local portion of 5, and records experiment 3 as deferred. [Closeout evidence](evidence/t009-e-plan-closure.md) records the final regression and repository checks. Overall containment remains partial.
 
 ### Build
 
-Pending.
+Ready at [T010-A](docs/planning/implementation-plan.md#first-build-task).
 
 ### Test
 
@@ -46,7 +46,7 @@ Use the [model log](evidence/model-log.md) to record recommendations and confirm
 
 ## Working Result and Engineering Craft (15 points)
 
-Application implementation is pending. Add links to reviewed changes, actual test results, and a runnable release or live application as they become available.
+Application implementation is pending. [Typed-file feasibility](evidence/t009-c-typed-files.md) links the regression output, exact diagnostic comparisons and the partial-extract control. [Containment feasibility](evidence/t009-d-containment.md) records local worker checks, the Profile B recommendation and the outstanding host gates. Add links to reviewed changes, actual test results, and a runnable release or live application as they become available.
 
 ## Problem Worth Solving and Originality (10 points)
 

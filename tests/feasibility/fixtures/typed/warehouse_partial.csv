@@ -1,0 +1,4 @@
+scan_id,zone,status,units
+S1,A,OK,7.00
+S2,A,BAD,5.00
+S4,A,OK,3.00

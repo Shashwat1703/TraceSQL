@@ -7,16 +7,21 @@ T001 through T004-B are complete according to the project owner. They covered en
 ## Repository and task status
 
 - T006 completed. Git reported a successful push of `1da1267`. T007-A began on clean `main` at the same commit as the local `origin/main` tracking reference.
-- Understand is complete with owner approval recorded in [PROJECT_SPEC.md](PROJECT_SPEC.md). The owner approved T007-A through T007-C, including objectives, requirements boundaries, correctness constraints, fixture expectations and evaluation methods. Candidate capabilities still require evaluation and prioritization. Plan is next and has not started.
+- Understand is complete with owner approval recorded in [PROJECT_SPEC.md](PROJECT_SPEC.md). At T008-A resumption on 13 December 2026, the working tree was clean and both local `main` and its `origin/main` tracking reference pointed to `2cec2c664bf57d1b21a503bec633bda27eea131f`. The owner reports the 8 December push.
+- Plan is complete with T009-E owner approval. [Architecture](docs/planning/provisional-architecture.md) · [Supported capabilities and priorities](docs/planning/scope-priorities.md) · [Roadmap and review backlog](docs/planning/implementation-plan.md).
+- Owner approved bounded [static analysis](evidence/t009-a-static.md), [native diagnosis](evidence/t009-b-native.md), [typed ingestion](evidence/t009-c-typed-files.md) and [local Profile B feasibility](evidence/t009-d-containment.md). Overall containment remains partial. Experiment 3 is deferred from the Plan critical path. [Outcome index](docs/planning/feasibility-experiments.md).
+- Profile B is the public target, C the public fallback and D the no-host fallback. Profile A is disabled. The generic local debugger is P0 and loopback-bound by default. CSV is primary. Exact-schema Parquet is a conditional secondary P0 candidate.
+- Render Free is the first preview candidate with a zero-spend ceiling. Check entitlements and resource fit and obtain separate deployment authorization before previewing.
+- Build is ready. The first task is [T010-A, shared report contract and static vertical slice](docs/planning/implementation-plan.md#first-build-task). The consolidated review backlog and security gates carry into Build and Test. [Plan closeout evidence](evidence/t009-e-plan-closure.md)
 
 ## Development environment
 
-The owner supplied these results from earlier environment checks. Installed versions record environment availability. The project's technology stack is open.
+The owner supplied these results from earlier environment checks. Installed versions record environment availability. The T009-E decision records the selected stack.
 
 | Item | Owner-reported result |
 | --- | --- |
 | Operating system | Windows 11 |
-| Python | 3.13.17 available as the provisional development runtime. Python 3.15.2 remains installed. |
+| Python | 3.13.17 available as the approved 3.13 development runtime. Python 3.15.2 remains installed. |
 | pip and venv | pip 26.2.2 for Python 3.13. Both pip and venv functionality were verified. |
 | Git | 2.56.0. Git Credential Manager was verified. |
 | Node.js and npm | Node.js 24.22.3 and npm 11.19.1. |
@@ -25,4 +30,4 @@ The owner supplied these results from earlier environment checks. Installed vers
 
 ## Outstanding prerequisites
 
-Remote access may require narrowly scoped permissions. Docker is deferred and is not a prerequisite for T006.
+Render tier and zero-spend eligibility, resource fit and target-host verification remain open. Docker stays optional for the first preview candidate.

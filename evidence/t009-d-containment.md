@@ -1,0 +1,59 @@
+# T009-D · Plan-stage containment and deployment feasibility
+
+13 December 2026 · A01, A05, D04–D05. **Local feasibility demonstrated for Profile B. Overall containment is partial. Profile A remains disabled.** Public HTTP behavior and host isolation remain unverified. The owner approved bounded typed-file feasibility. Explicit-schema CSV remains primary. Exact-schema Parquet is a secondary P0 candidate subject to independent-writer and resource validation in Build. [Experiment 5](../docs/planning/feasibility-experiments.md#5-containment-and-deployment)
+
+## Release decision
+
+| Profile | Recommendation and evidence |
+| --- | --- |
+| A · Public static plus arbitrary execution and datasets | Disabled. No independently verified OS boundary, aggregate resource limits, cross-request isolation or crash retention on a target host. |
+| B · Public static plus live synthetic diagnosis | Recommended target. Locally verified worker executions for approved fixture IDs and variants. Public app and host checks remain release gates. |
+| C · Public static, precomputed reports and a runnable local debugger | Preferred fallback if live synthesis exceeds the budget or fails host checks. Label reports as precomputed and link their replay evidence. If static execution fails its own bounds, serve fixed evidence only. |
+| D · Entirely local | Fallback when public hosting or the public static gate is unavailable. Bind the debugger to loopback and document its bounded local SQL and file profiles. |
+
+For B, visitors select a scenario and named variant. The request schema accepts only those identifiers and selects versioned SQL, typed rows and comparator from an application-owned registry. The worker runs the baseline and sibling diagnostics for each run. Changing warehouse input from the approved full variant to the approved changed variant moved the signed result from −16.00 to −5.00. Sales produced −10,000.00. The interface can let visitors expand checkpoints and inspect matched, missing and duplicate keys from the computed evidence. Show the scenario version, chosen variant and execution status. Ship the generic local debugger separately. Public static SQL follows its own parser-only path and carries no executable SQL, filenames or settings into a scenario job.
+
+## What the Windows probe verified
+
+| Layer | Result | Boundary of the observation |
+| --- | --- | --- |
+| Application admission | 32 KiB UTF-8 static SQL and 40 KiB encoded envelope. Reject at 9 statements, over 4,096 tokens or over 32 nested delimiters. Reject unbalanced or untokenizable SQL. Quoted semicolons and delimiters work. Scenario requests reject extra SQL, file and comparator fields and unknown IDs. | A delimiter and token guard is a precheck. General AST, recursive expression and HTTP body enforcement remain Build work. |
+| Static separation | Short SQL, DDL text and the enterprise fixture returned analysis without importing DuckDB in the worker. Enterprise input was 5,984 bytes. | Worker import and dispatch evidence only. HTTP routing and deployment dependency isolation remain untested. |
+| Database restrictions | Fixed fixture setup ran on a fresh in-memory connection. Approved SELECT baselines and siblings ran in a read-only transaction. The benign file canary could be read on an unrestricted connection. With restrictions active, file read, file write and explicit external extension loading failed. External access could not be re-enabled, thread settings were locked and a table write failed in read-only mode. | DuckDB flags also showed extension auto-install, auto-load and community extensions disabled, one thread, a 64 MiB engine setting and empty temp directory. No host egress probe or aggregate memory enforcement was performed. Trusted registration here means fixed private fixture SQL selected by ID. |
+| Worker supervision | A single child received a two-second deadline. The sleep canary started, was killed and reaped. Total elapsed about 2.04 s, including cleanup. Crash returned exit 3. Excess output produced a 53-byte error. Fresh static requests succeeded after each canary. | Leaf process only. Descendant termination, hard RSS/CPU/disk caps and network or filesystem restrictions outside DuckDB remain unverified. Output cap is on the serialized result, with a bounded read by the parent. It is not a memory limit. |
+| Scratch and cleanup | Separate supervisor-created job directories were deleted on success, rejection, controlled crash and timeout. Recovery used another job directory. | OS permissions equivalent to a per-job sandbox, concurrency, disconnect handling and parent/instance crash cleanup remain unverified. |
+
+The final run records worker CPU times, wall times and response sizes. Local live scenarios were about 0.48–0.54 s. These are single Windows observations on tiny inputs. No peak RSS, hosted startup or throughput measurements are available. [Captured output](t009-d-test-output.txt)
+
+### Commands and corrections
+
+Run from the repository root. `git status --short --branch` exited 0 and showed the existing planning and experiment edits. `& .\.venv\Scripts\python.exe -c 'import sys, duckdb, sqlglot, pytest; print(sys.platform, sys.version.split()[0], duckdb.__version__, sqlglot.__version__, pytest.__version__)'` exited 0 with `win32 3.13.17 2.0.1 30.40.0 9.2.0`. No dependency changes.
+
+The focused command in the captured output first exited 1 with 18 passed and 4 failed in 7.60 s. Turning off external access first prevented configuring DuckDB's scratch directory. Set the empty directory before closing external access. The next run exited 1 with 21 passed and 1 failed in 7.24 s. The file denial aborted the transaction and masked the following check. Test independent engine denials in autocommit, then test a table write in its own read-only transaction. The final focused run exited 0 with 23 passed in 7.70 s. The combined suite exited 0 with 120 passed in 11.85 s. Both final suites had zero failures and skips. `pip check` exited 0.
+
+## Hosting route
+
+These are documented configurations and engineering recommendations. No service was provisioned and account entitlements, billing exposure, Linux builds, cold latency and enforcement remain to be checked.
+
+| Host | Packaging, capacity and decision |
+| --- | --- |
+| Render Free Web Service | **First B preview candidate.** Native Python/FastAPI deploy from a repository, pin Python and Linux dependencies and serve the provider port. No Docker build or extra worker service required. Free web plan lists 0.1 CPU and 512 MB for parent and workers combined, and 750 workspace instance-hours per month. Free services idle after 15 minutes and take about a minute to resume per Render. Require an account and check included quota and zero-spend conditions before approval. Test combined memory with one active job and a bounded queue before judging viability. [FastAPI](https://render.com/docs/deploy-fastapi) · [Python](https://render.com/docs/python-version) · [Compute](https://render.com/docs/compute-plans) · [Free limits](https://render.com/docs/free) |
+| Hugging Face Docker Space | More documented CPU and RAM for B if Render capacity fails. CPU Basic lists 2 CPU cores and 16 GB RAM with no hourly compute charge. Creating a Docker Space requires an eligible paid plan, and the repository needs a Dockerfile and configured port. Verify account, costs and idle resume before approval. The shared Space boundary is service-level. [Spaces](https://huggingface.co/docs/hub/spaces-overview) · [Docker](https://huggingface.co/docs/hub/spaces-sdks-docker) · [Sleep](https://huggingface.co/docs/hub/spaces-gpus) |
+| Google Cloud Run | Source buildpacks or a container and more configurable allocation, up to 8 vCPU and 32 GiB subject to configuration and quotas. Requires project, IAM and billing. Scale-to-zero introduces startup latency. Keeping instances warm can cost money. An HTTP timeout can return a response while work continues, so keep the application's worker deadline. This is a higher-setup alternative for B and a separate research path for A. [Runtime](https://docs.cloud.google.com/run/docs/container-contract) · [Quotas](https://docs.cloud.google.com/run/quotas) · [Pricing](https://cloud.google.com/run/pricing) · [Timeout](https://docs.cloud.google.com/run/docs/configuring/request-timeout) |
+
+Use one public web service for the static and approved-scenario routes and short-lived local workers within the service. Uploads are disabled by omitting upload routes and rejecting multipart and unexpected payloads in both modes. Apply app streaming byte limits before decoding regardless of ingress caps. If Render cannot run B within the envelope, prefer C there with the runnable local debugger over a paid migration unless the owner authorizes a different host or budget.
+
+## Mandatory Build and Test gates
+
+- **Build for B/C.** Enforce streaming body caps before parsing, strict schemas, static token/statement/depth and parser limits, escaped report text, bounded output and no SQL or dataset content in operational logs. Use default-deny routing for uploads and arbitrary execution. Keep SQL text confined to the static worker. Register only immutable approved fixtures, use a private connection and fixed scenario variants, apply engine settings before running diagnostics and preserve provenance and baseline parity.
+- **Build worker supervision.** Use request-specific scratch and sanitized worker environments, controlled worker lifetime, deadlines over the entire job, whole-process-tree termination on the target OS, one active diagnostic job per instance and bounded queue/rate handling. Enforce total process memory and scratch budgets under the host's limits. Retention and cleanup must cover disconnect, worker failure and supervisor restart. The experiment's 1 GiB provisional worker envelope cannot fit in Render Free's 512 MB service.
+- **Test B/C on an authorized preview.** Check route and payload rejection, static/worker separation, cold first usable report within the proposed 90 seconds and three correct warm reports, normal result after each failure, concurrency saturation, total peak RSS/CPU and scratch, bounded output and cleanup including supervisor restart. Confirm denied capabilities and accurate live/precomputed labels. Require a runnable local release and test fallback before judging.
+- **Additional gate for A.** Require an independently tested unprivileged per-job boundary on the intended host, private bounded scratch, read-only runtime, default-denied network, no private credential or host file access, restricted SQL/function admission and trusted relation registration. Verify hard time, memory, disk, upload, output and concurrency limits, process-tree exit and request isolation with controlled canaries. Require expiry and crash cleanup, zero prohibited capability use and zero cross-request disclosure before enabling A. Windows leaf-worker and engine evidence alone cannot close this gate.
+
+## Owner decisions needed to close Plan
+
+1. Confirm B as the release target, C as the public fallback, D as the no-host fallback and A disabled until its independent gate passes.
+2. Approve supported static and native scope, initial approved scenarios and variants, CSV-first support and the conditional Parquet candidate.
+3. Select the first preview host and authorize the account, allowed spend and private/early preview. Approve a starting resource envelope that fits the chosen service and the fallback thresholds.
+4. Decide whether experiment 3 gets authorized Databricks reference inputs or is deferred. A deferral keeps local native diagnosis available and Databricks execution outside the release claim.
+5. Review the provisional architecture, engineering priorities and Build/Test gates, then explicitly approve Plan closeout. Deployment and Git actions retain their own authorization requirements.

@@ -1,0 +1,6 @@
+{
+  "ops.events": ["customer_id"],
+  "ops.independent": ["report_id"],
+  "ops.members": ["customer_id", "status"],
+  "ops.orders": ["order_id", "customer_id", "amount", "region"]
+}

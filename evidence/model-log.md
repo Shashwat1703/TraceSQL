@@ -13,3 +13,15 @@ T007-A selection stated by the owner: GPT-6.2 Astra with High reasoning for comp
 T007-C recommendation from the task brief: GPT-6.2 Sol with Medium reasoning for consolidating accepted discovery and checking consistency. Actual settings are unconfirmed.
 
 T007-D selection: owner-confirmed GPT-6.2 Astra with High reasoning for the final requirements consistency check and lifecycle closeout.
+
+T008-A recommendation from the task brief was GPT-6.2 Astra with High reasoning for independent technical evaluation. Actual model and reasoning settings await owner confirmation.
+
+T009-A recommendation from the task brief was GPT-6.2 Sol with Medium reasoning for static parser integration, fixture design and interpretation of test evidence. Actual model and reasoning settings await owner confirmation.
+
+T009-B recommendation from the task brief was GPT-6.3 Astra with High reasoning for generic baseline preservation and signed contribution reconciliation. Actual model and reasoning settings await owner confirmation.
+
+T009-C recommendation from the task brief was GPT-6.2 Sol with Medium reasoning for typed ingestion, population comparisons and regression verification. Actual model and reasoning settings await owner confirmation.
+
+T009-D recommendation from the task brief was GPT-6.2 Sol with Medium reasoning. Actual model and reasoning settings await owner confirmation.
+
+T009-E actual model and reasoning settings are unconfirmed. The owner provided no new model or reasoning recommendation for this task.
