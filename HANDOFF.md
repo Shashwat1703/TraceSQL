@@ -13,9 +13,9 @@ The owner spends time breaking complex SQL scripts into pieces to find where row
 
 ## Current position and next actions
 
-Understand and Plan are complete with owner approval. Build is ready at [T010-A](docs/planning/implementation-plan.md#first-build-task). Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), [TASKS.md](TASKS.md) and the [approved architecture](docs/planning/provisional-architecture.md) before acting.
+Understand and Plan are complete with owner approval. Build is in progress. [T010-A](evidence/t010-a-build.md) delivered the installable static package, JSON and human CLI, and first CI workflow. Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), [TASKS.md](TASKS.md) and the [approved architecture](docs/planning/provisional-architecture.md) before acting.
 
-Start with the versioned report contract, shared static core and CLI, first representative fixture controls, and advisory CI. Preserve the verified pins and the generic local debugger on the P0 path. The [capability matrix](docs/planning/scope-priorities.md) states the verified grammar and proposed release limits.
+The recommended next task is T010-B for the bounded native baseline and checkpoint adapter. Preserve the untouched baseline and the typed population semantics from feasibility. The [capability matrix](docs/planning/scope-priorities.md) records verified grammar, interaction and evidence priorities, and the P0 candidate for measure-independent projection/filter diagnostics. The first workflow passed its smoke commands locally and awaits a GitHub run.
 
 Target B with C and D fallbacks. Render Free is the first preview candidate at zero spend. Verify the account tier, resource fit and security gates ahead of separate deployment approval. Public arbitrary SQL execution and uploads remain disabled. Experiment 3 is deferred and needs separate owner authorization. [Closeout evidence](evidence/t009-e-plan-closure.md)
 

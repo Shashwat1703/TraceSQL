@@ -14,6 +14,14 @@ T009-E · 13 December 2026 · Owner-approved priorities. P0 is the target MVP, P
 
 If time tightens, postpone the extra demo polish, advanced editor behavior and the upper case count before reducing core semantic coverage. Keep security regressions, known lookalikes, the two structurally distinct data cases and evidence reproducibility. If generic baseline preservation fails, narrow the grammar and rerun both generic cases. A fixed demo may illustrate the workflow, but it cannot count as the reusable P0 debugger.
 
+### Owner-directed Build priorities · T010-A
+
+P0 interaction targets are an early usable web interface with a professional SQL editor, an interactive dependency explorer, and navigation from a finding to its statement, scope and clause. The interface should make supported and unsupported coverage visible. Exact editor offsets and advanced graph interactions remain optional.
+
+P0 evidence targets are visual checkpoint and contribution reconciliation, expandable affected business keys, and copyable diagnostic SQL for supported operations. Measure usability and productivity on comparable synthetic investigations against a manual baseline. Record task correctness, time, and where reviewers needed help. These are evaluation targets.
+
+A measure-independent row and business-key diagnostic is a targeted P0 candidate for a simple projection/filter subset. Require independent counts and key expectations, unchanged typed baseline results, and explicit population limits before advertising support. T010-A delivers the static contract and CLI that future interfaces can consume. Execution support retains the approved feasibility boundaries.
+
 ## Support and limitations matrix
 
 | Capability and traceability | Proven in Plan | Build target and boundary |

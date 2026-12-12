@@ -14,7 +14,7 @@ Complete with owner approval in T009-E. T008-A delivered the [independent evalua
 
 ### Build
 
-Ready at [T010-A](docs/planning/implementation-plan.md#first-build-task).
+T010-A delivered the installable static analyzer, versioned dependency and finding report, local CLI, SQL golden-case skill and initial CI workflow. [Build results and command evidence](evidence/t010-a-build.md).
 
 ### Test
 
@@ -46,7 +46,7 @@ Use the [model log](evidence/model-log.md) to record recommendations and confirm
 
 ## Working Result and Engineering Craft (15 points)
 
-Application implementation is pending. [Typed-file feasibility](evidence/t009-c-typed-files.md) links the regression output, exact diagnostic comparisons and the partial-extract control. [Containment feasibility](evidence/t009-d-containment.md) records local worker checks, the Profile B recommendation and the outstanding host gates. Add links to reviewed changes, actual test results, and a runnable release or live application as they become available.
+Static SQL X-Ray runs locally from the production package. [CLI examples and verification](evidence/t010-a-build.md). [Typed-file feasibility](evidence/t009-c-typed-files.md) links the regression output, exact diagnostic comparisons and the partial-extract control. [Containment feasibility](evidence/t009-d-containment.md) records local worker checks, the Profile B recommendation and the outstanding host gates.
 
 ## Problem Worth Solving and Originality (10 points)
 

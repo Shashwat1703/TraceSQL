@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracesql"
+version = "0.1.0"
+description = "Deterministic Databricks SQL dependency and risk analysis"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = ["sqlglot==30.40.0"]
+
+[project.optional-dependencies]
+dev = [
+    "colorama==0.4.6; sys_platform == 'win32'",
+    "duckdb==2.0.1",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "pluggy==1.7.0",
+    "pygments==2.21.0",
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+tracesql = "tracesql.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

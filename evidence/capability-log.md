@@ -30,3 +30,5 @@ T009-C used explicit-schema file fixtures, independent typed references and exis
 T009-D used disposable local workers, synthetic canaries and targeted official provider documentation. The [containment record](t009-d-containment.md) distinguishes the local admission, engine and supervision results from the unverified OS and provider controls.
 
 T009-E used Git review, regression reruns and repository checks to consolidate the approved Plan from measured feasibility results. See the [closeout record](t009-e-plan-closure.md).
+
+T010-A used Codex terminal inspection, scoped dependency installation, skill-creator guidance and manual application of the repository SQL golden-case skill. The independent delimiter-only control exposed an empty statement-list bug. The verification record includes the correction, skill validation, discovery probe failure, combined rerun and local CI smoke. [Build evidence](t010-a-build.md).
