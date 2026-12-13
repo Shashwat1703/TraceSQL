@@ -34,3 +34,5 @@ T009-E used Git review, regression reruns and repository checks to consolidate t
 T010-A used Codex terminal inspection, scoped dependency installation, skill-creator guidance and manual application of the repository SQL golden-case skill. The independent delimiter-only control exposed an empty statement-list bug. The verification record includes the correction, skill validation, discovery probe failure, combined rerun and local CI smoke. [Build evidence](t010-a-build.md).
 
 T010-B used scoped Git and GitHub CLI operations to verify the approved checkpoint, diagnose an actual CI failure and confirm its successful rerun. Manual SQL golden-verification skill use guided independent typed baseline and checkpoint expectations, including the projection/filter and mismatch controls. [T010-B evidence](t010-b-native.md).
+
+T010-C used scoped Git and GitHub CLI to checkpoint the approved T010-B changes and inspect the remote job. Manual SQL golden-verification skill use guided the independently labeled CSV and native cases. A strict truncated-BOM control exposed a decoder edge case and verified its correction. [T010-C evidence](t010-c-csv.md).

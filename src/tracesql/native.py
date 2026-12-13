@@ -31,16 +31,21 @@ def read_result(connection, sql: str) -> TableResult:
     )
 
 
-def run_native(sql: str, snapshot: Snapshot, business_key: str, *, comparator: Comparator | None = None) -> NativeReport:
-    """Return a native report for one trusted, synthetic or approved local snapshot."""
+def make_native_report(sql: str) -> NativeReport:
     coverage = dict.fromkeys(("parse", "binding", "execution", "instrumentation"), Coverage.NOT_ASSESSED)
     coverage.update(translation=Coverage.NOT_APPLICABLE, cross_engine_comparison=Coverage.NOT_APPLICABLE)
-    report = NativeReport(
+    return NativeReport(
         Status.FAILED, coverage, "duckdb", Engine("sqlglot", version("sqlglot")),
         Provenance(version("tracesql"), "duckdb-native-1", sha256(sql.encode("utf-8")).hexdigest(),
                    "Exact UTF-8 SQL with no normalization"),
         LIMITATIONS, execution_engine=Engine("duckdb", duckdb.__version__),
     )
+
+
+def run_native(sql: str, snapshot: Snapshot, business_key: str, *, comparator: Comparator | None = None) -> NativeReport:
+    """Return a native report for one trusted, synthetic or approved local snapshot."""
+    report = make_native_report(sql)
+    coverage = report.coverage
 
     def stop(status, code, detail):
         return replace(report, status=status, gaps=(Gap(code, detail=detail),))

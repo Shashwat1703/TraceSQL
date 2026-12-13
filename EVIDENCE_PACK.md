@@ -18,6 +18,8 @@ T010-A delivered the installable static analyzer, versioned dependency and findi
 
 T010-B verified untouched typed DuckDB baselines, join and WHERE checkpoints, grouped contributions, and a measure-independent projection/filter case. The T010-A GitHub run passed after preserving an embedded CSV newline at checkout. [Native Build and remote CI evidence](evidence/t010-b-native.md).
 
+T010-C verified bounded typed CSV, logical snapshot identity, native reconciliation and population limitations through the same production adapter. The approved T010-B checkpoint passed GitHub Actions. [CSV Build and T010-B CI evidence](evidence/t010-c-csv.md).
+
 ### Test
 
 Pending.

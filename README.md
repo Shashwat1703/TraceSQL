@@ -2,11 +2,11 @@
 
 TraceSQL is a proposed SQL debugging workbench for analysts and SQL validation professionals tracking down missing rows, duplicates, or unexpected metrics in complex analytical queries.
 
-**Static SQL X-Ray** maps Databricks SQL dependencies and flags a small set of structural facts and conditional risks. The **Data-Backed SQL Debugger** has a local DuckDB adapter for typed in-memory snapshots.
+**Static SQL X-Ray** maps Databricks SQL dependencies and flags a small set of structural facts and conditional risks. The **Data-Backed SQL Debugger** can run supported native DuckDB investigations on trusted local CSV files or typed in-memory snapshots.
 
 Understand and Plan are complete. The first Build task delivered a local Python package and CLI. The [approved specification](PROJECT_SPEC.md), [architecture decision](docs/planning/provisional-architecture.md) and [support matrix](docs/planning/scope-priorities.md) define the release boundaries.
 
-The public target pairs bounded Static SQL X-Ray with live diagnosis of approved synthetic scenarios. The planned generic local debugger accepts typed CSV and supported native DuckDB queries. Parquet remains conditional. Public uploads and arbitrary execution are disabled in the approved public profile.
+The public target pairs bounded Static SQL X-Ray with live diagnosis of approved synthetic scenarios. The local Python adapter accepts typed CSV and supported native DuckDB queries. Parquet remains conditional. Public uploads and arbitrary execution are disabled in the approved public profile.
 
 ## Run Static SQL X-Ray
 
@@ -58,7 +58,40 @@ print(report.to_json())
 
 The default comparison uses the population immediately before WHERE. A caller can supply explicit contributions and a source ID for a business reference via `Comparator` and `ReferenceContribution` in `tracesql.native_metrics`. Native reports preserve exact decimals as strings, dates as ISO strings, and SQL NULL as JSON null. Amounts also carry `absent`, `null` or `value` state. Unordered baseline rows are serialized in a canonical order with duplicate rows preserved.
 
-The supported grouped profile has explicit DATE or VARCHAR groups, an exact decimal SUM, optional ordinary INNER or LEFT equality join, an optional text equality predicate, and optional ordering by all group expressions. The measure-independent profile accepts explicit columns from one table and an optional supported predicate. The native adapter checks that the original baseline and its independently generated diagnostics reconcile on the supplied population. CSV ingestion, Databricks execution, worker supervision and web access are separate Build work. [Native evidence and exact support boundaries](evidence/t010-b-native.md).
+The supported grouped profile has explicit DATE or VARCHAR groups, an exact decimal SUM, optional ordinary INNER or LEFT equality join, an optional text equality predicate, and optional ordering by all group expressions. The measure-independent profile accepts explicit columns from one table and an optional supported predicate. The native adapter checks that the original baseline and its independently generated diagnostics reconcile on the supplied population. Databricks execution, worker supervision and web access are separate Build work. [Native evidence and exact support boundaries](evidence/t010-b-native.md).
+
+### Supply typed CSV files
+
+```python
+from pathlib import Path
+from tracesql.csv_ingest import CsvSource, ingest_csv
+from tracesql.csv_native import run_csv_native
+from tracesql.native_report import Column
+
+scans = CsvSource(
+    "scans",
+    Path("tests/feasibility/fixtures/typed/warehouse.csv"),
+    (Column("scan_id", "VARCHAR"), Column("zone", "VARCHAR"),
+     Column("status", "VARCHAR"), Column("units", "DECIMAL(12,2)")),
+    null_marker="__NULL__",
+)
+dataset = ingest_csv(
+    (scans,), snapshot_id="warehouse-november", population="Synthetic warehouse scan fixture",
+    completeness="complete",
+)
+report = run_csv_native(
+    "SELECT zone, SUM(units) FROM scans WHERE status = 'OK' GROUP BY zone",
+    dataset,
+    "scan_id",
+)
+print(report.to_json())
+```
+
+Declare a relation name, ordered schema and nonempty NULL marker for each file. Headers match declared names and order exactly. UTF-8 with an optional initial BOM, comma delimiters, doubled quotes and quoted multiline values are supported. Each column can carry SQL NULL. The reserved marker is matched exactly after CSV unquoting, including in quoted fields. Empty VARCHAR fields remain empty strings. Dates require `YYYY-MM-DD`. Decimals require fixed-point notation within the declared precision and scale, including the count of fractional digits as written.
+
+`CsvLimits` defaults to 8 MiB per file, 16 MiB across all files, 8 relations, 50,000 data rows across the dataset, 64 columns per relation and 16,384 decoded characters per field. Headers count toward field and column limits. The adapter checks file metadata before loading and checks bytes again while reading. Rows are validated into memory. These trusted-local limits cover CSV parsing. SQL execution, intermediate joins, report size and OS-level resource isolation have separate requirements.
+
+An integrated v1.2 report includes acceptance or structured errors, file hashes, the logical typed snapshot hash, population declarations and the native outcome. Native execution starts only after all files pass. Reports may contain supplied SQL and baseline values. Keep reports private when using private inputs. [CSV integration evidence and limitations](evidence/t010-c-csv.md).
 
 ## Develop and verify
 

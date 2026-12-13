@@ -48,3 +48,5 @@ Additional controls checked DATE and DECIMAL join keys, including one repeated b
 ## Next Build task
 
 Recommend a typed CSV adapter into the validated native snapshot API. Preserve exact types, declared population and snapshot provenance, and rerun the reference cases through the ingestion path before connecting a thin local web interface.
+
+The owner approved T010-B for the trusted-local profile. The authorized checkpoint was pushed as `1103aed0ecf2fc7e030ebcc85d05bb8f2b22b9e7` and passed remote CI. [Checkpoint record](t010-c-csv.md#t010-b-checkpoint)
