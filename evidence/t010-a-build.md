@@ -61,3 +61,5 @@ Recommend T010-B for the bounded native baseline and checkpoint adapter, reusing
 ## Owner review and approval
 
 The owner reviewed and approved T010-A as the initial production vertical slice in the T010-B task brief. The owner authorized committing and pushing the T010-A checkpoint. Subsequent review candidates are broader enterprise template recognition, more precise rule applicability and coverage, rule-specific dependency checks, improved schema-aware binding, more meaningful severity and confidence classifications, bounded input handling, verification of automatic skill discovery, and changed-SQL advisory PR analysis.
+
+The approved code was pushed as `63dd31eb14074b2df1b350a431cdbf62e52e13ea`. A follow-up limited to Windows checkout line endings for one CSV fixture passed remote CI at `4307701ad049909ee8e18664cda5fb1d600cef32`. [Push and CI evidence](t010-b-native.md#t010-a-checkpoint)

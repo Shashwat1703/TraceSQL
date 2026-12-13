@@ -2,6 +2,8 @@
 
 import json
 from dataclasses import asdict, dataclass
+from datetime import date
+from decimal import Decimal
 from enum import StrEnum
 
 SCHEMA_VERSION = "1.0"
@@ -138,4 +140,13 @@ class Report:
     schema_version: str = SCHEMA_VERSION
 
     def to_json(self) -> str:
-        return json.dumps(asdict(self), indent=2, sort_keys=True) + "\n"
+        return json.dumps(asdict(self), indent=2, sort_keys=True, default=encode_value) + "\n"
+
+
+def encode_value(value):
+    """Serialize exact DECIMAL values and ISO DATEs without conversion to floats."""
+    if type(value) is Decimal and value.is_finite():
+        return format(value, "f")
+    if type(value) is date:
+        return value.isoformat()
+    raise TypeError(f"Unsupported report value: {type(value).__name__}")

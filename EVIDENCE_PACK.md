@@ -16,6 +16,8 @@ Complete with owner approval in T009-E. T008-A delivered the [independent evalua
 
 T010-A delivered the installable static analyzer, versioned dependency and finding report, local CLI, SQL golden-case skill and initial CI workflow. [Build results and command evidence](evidence/t010-a-build.md).
 
+T010-B verified untouched typed DuckDB baselines, join and WHERE checkpoints, grouped contributions, and a measure-independent projection/filter case. The T010-A GitHub run passed after preserving an embedded CSV newline at checkout. [Native Build and remote CI evidence](evidence/t010-b-native.md).
+
 ### Test
 
 Pending.

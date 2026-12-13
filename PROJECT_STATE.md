@@ -12,8 +12,9 @@ T001 through T004-B are complete according to the project owner. They covered en
 - Owner approved bounded [static analysis](evidence/t009-a-static.md), [native diagnosis](evidence/t009-b-native.md), [typed ingestion](evidence/t009-c-typed-files.md) and [local Profile B feasibility](evidence/t009-d-containment.md). Overall containment remains partial. Experiment 3 is deferred from the Plan critical path. [Outcome index](docs/planning/feasibility-experiments.md).
 - Profile B is the public target, C the public fallback and D the no-host fallback. Profile A is disabled. The generic local debugger is P0 and loopback-bound by default. CSV is primary. Exact-schema Parquet is a conditional secondary P0 candidate.
 - Render Free is the first preview candidate with a zero-spend ceiling. Check entitlements and resource fit and obtain separate deployment authorization before previewing.
-- Build is in progress. The owner reviewed and approved T010-A, which delivered the production static package, versioned report, CLI, golden-case skill and local CI smoke verification. The official Test stage is pending. [T010-A results and review candidates](evidence/t010-a-build.md)
-- [Owner-directed Build priorities](docs/planning/scope-priorities.md#owner-directed-build-priorities--t010-a) put core interaction and evidence presentation on the P0 path. The bounded native baseline and checkpoint adapter is the recommended next Build task.
+- Build is in progress. The owner-approved T010-A checkpoint was pushed and remote CI passed after a checkout-only fixture correction. The official Test stage is pending. [Checkpoint and remote CI](evidence/t010-b-native.md#t010-a-checkpoint)
+- T010-B delivered and locally verified the native baseline and checkpoint adapter. It supports trusted typed in-memory DuckDB inputs, grouped decimal diagnostics and a bounded measure-independent projection/filter profile. The next recommended task is a typed CSV adapter. [Native evidence](evidence/t010-b-native.md)
+- [Owner-directed Build priorities](docs/planning/scope-priorities.md#owner-directed-build-priorities--t010-a) put core interaction and evidence presentation on the P0 path. [Static review candidates](evidence/t010-a-build.md#owner-review-and-approval)
 
 ## Development environment
 

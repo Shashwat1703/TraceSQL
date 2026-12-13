@@ -15,7 +15,7 @@ The owner spends time breaking complex SQL scripts into pieces to find where row
 
 Understand and Plan are complete with owner approval. Build is in progress. [T010-A](evidence/t010-a-build.md) delivered the installable static package, JSON and human CLI, and first CI workflow. Read [AGENTS.md](AGENTS.md), [PROJECT_STATE.md](PROJECT_STATE.md), [TASKS.md](TASKS.md) and the [approved architecture](docs/planning/provisional-architecture.md) before acting.
 
-The recommended next task is T010-B for the bounded native baseline and checkpoint adapter. Preserve the untouched baseline and the typed population semantics from feasibility. The [capability matrix](docs/planning/scope-priorities.md) records verified grammar, interaction and evidence priorities, and the P0 candidate for measure-independent projection/filter diagnostics. The first workflow passed its smoke commands locally and awaits a GitHub run.
+T010-A was pushed with a checkout-only follow-up and verified on GitHub Actions. T010-B delivered the local typed native adapter, including the narrow projection/filter profile and reconciled grouped contributions. The next recommended task is a typed CSV adapter into the snapshot contract. Preserve input population declarations, exact logical types and independent baseline expectations. [Native results and checkpoint evidence](evidence/t010-b-native.md)
 
 Target B with C and D fallbacks. Render Free is the first preview candidate at zero spend. Verify the account tier, resource fit and security gates ahead of separate deployment approval. Public arbitrary SQL execution and uploads remain disabled. Experiment 3 is deferred and needs separate owner authorization. [Closeout evidence](evidence/t009-e-plan-closure.md)
 

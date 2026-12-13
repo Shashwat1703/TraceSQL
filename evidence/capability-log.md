@@ -32,3 +32,5 @@ T009-D used disposable local workers, synthetic canaries and targeted official p
 T009-E used Git review, regression reruns and repository checks to consolidate the approved Plan from measured feasibility results. See the [closeout record](t009-e-plan-closure.md).
 
 T010-A used Codex terminal inspection, scoped dependency installation, skill-creator guidance and manual application of the repository SQL golden-case skill. The independent delimiter-only control exposed an empty statement-list bug. The verification record includes the correction, skill validation, discovery probe failure, combined rerun and local CI smoke. [Build evidence](t010-a-build.md).
+
+T010-B used scoped Git and GitHub CLI operations to verify the approved checkpoint, diagnose an actual CI failure and confirm its successful rerun. Manual SQL golden-verification skill use guided independent typed baseline and checkpoint expectations, including the projection/filter and mismatch controls. [T010-B evidence](t010-b-native.md).
