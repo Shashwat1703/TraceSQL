@@ -60,6 +60,7 @@ def test_enterprise_keeps_independent_risks_source_graph_and_correlation():
         ("outer_join_null_rejection", "s1/root/cte[inspected]", "WHERE"),
         ("join_fanout", "s1/root/cte[labelled_route_units]", "JOIN"),
         ("select_star", "s2/root", "SELECT"),
+        ("window_order_ties", "s1/root/cte[scan_candidates]", "OVER"),
     }
 
 
@@ -127,7 +128,7 @@ def test_script_boundaries_and_independent_parse_recovery():
 @pytest.mark.parametrize("sql", [
     "BEGIN SELECT 1; SELECT 2; END;",
     "SELECT (1]; SELECT 2;",
-    "SELECT * FROM ${source}",
+    "SELECT * FROM ${source + 1}",
 ])
 def test_opaque_input_does_not_invent_relations_or_safe_boundaries(sql):
     report = analyze(sql)

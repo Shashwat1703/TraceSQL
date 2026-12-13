@@ -1,11 +1,34 @@
 """Databricks script boundaries and SQL text handling."""
 
+from contextvars import ContextVar
 from dataclasses import dataclass
+import re
 
-from sqlglot import exp
+from sqlglot import exp, tokenize
+from sqlglot.errors import TokenError
 from sqlglot.tokens import Token, TokenType
 
-from .report import Fragment, Gap
+from .report import Fragment, SourceFragment
+from .static_limits import FRAGMENT_CHARS
+
+# Request-local restoration for regenerated SQL containing parser stand-ins.
+restorations = ContextVar('static_template_restorations', default=None)
+
+
+def restored(text):
+    slots = restorations.get()
+    if slots:
+        return re.sub(r':?tracesql_slot_*[0-9]+x',
+                      lambda m: slots[m[0].lstrip(':')].fragment.sql
+                      if m[0].lstrip(':') in slots else m[0], text)
+    return text
+
+
+def excerpt(sql, start, end, precision='source_excerpt'):
+    if end - start > FRAGMENT_CHARS:
+        end = start + FRAGMENT_CHARS
+        precision += '_prefix'
+    return SourceFragment(sql[start:end], precision, None, start, end)
 
 DIALECT = "databricks"
 BLOCK_STARTS = {"BEGIN", "DECLARE", "IF", "FOR", "WHILE", "LOOP", "REPEAT", "CASE"}
@@ -25,7 +48,59 @@ class Region:
 
 
 def rendered(node: exp.Expr, clause: str | None = None) -> Fragment:
-    return Fragment(node.sql(dialect=DIALECT, comments=False), "regenerated", clause)
+    sql = restored(node.sql(dialect=DIALECT, comments=False, unsupported_level="IGNORE"))
+    precision = "regenerated" if len(sql) <= FRAGMENT_CHARS else "regenerated_prefix"
+    return Fragment(sql[:FRAGMENT_CHARS], precision, clause)
+
+
+class Navigator:
+    """Verify a regenerated token sequence against parser-anchored original tokens."""
+
+    def __init__(self, sql, region, edits):
+        self.sql = sql
+        self.tokens = region.tokens
+        self.base = region.tokens[0].start
+        self.by_start = {}
+        self.replaced = set()
+        index = shift = 0
+        for i, token in enumerate(region.tokens):
+            while index < len(edits) and edits[index][1] <= token.start:
+                start, end, width = edits[index]
+                shift += width - (end - start)
+                index += 1
+            if index < len(edits) and edits[index][0] <= token.start:
+                self.replaced.add(i)
+            else:
+                self.by_start[token.start - self.base + shift] = i
+
+    def locate(self, node, fragment):
+        if node is None or fragment.precision != "regenerated":
+            return None
+        anchors = [self.by_start.get(part.meta["start"])
+                   for part in node.walk() if "start" in part.meta]
+        if not anchors or None in anchors:
+            return None
+        try:
+            needle = tokenize(fragment.sql, read=DIALECT)
+        except TokenError:
+            return None
+        width = len(needle)
+        first, last = min(anchors), max(anchors)
+        candidates = []
+        for i in range(max(0, last - width + 1), min(first, len(self.tokens) - width) + 1):
+            if not self.replaced.isdisjoint(range(i, i + width)):
+                continue
+            actual = self.tokens[i:i + width]
+            if all(a.token_type == b.token_type and (
+                a.text == b.text or (a.token_type != TokenType.STRING
+                                     and a.text.casefold() == b.text.casefold()))
+                   for a, b in zip(actual, needle)):
+                candidates.append((actual[0].start, actual[-1].end + 1))
+        if len(candidates) == 1:
+            start, end = candidates[0]
+            if end - start <= FRAGMENT_CHARS:
+                return excerpt(self.sql, start, end)
+        return None
 
 
 def statement_regions(sql: str, tokens: list[Token]):
@@ -49,30 +124,3 @@ def statement_regions(sql: str, tokens: list[Token]):
             start = index + 1
     if start < len(tokens):
         yield Region(sql[tokens[start].start:].rstrip(), tuple(tokens[start:]), not expected)
-
-
-def relation_templates(sql: str, tokens: tuple[Token, ...]) -> tuple[dict[str, str], Gap | None]:
-    """Recognize a whole relation placeholder in the feasibility profile."""
-    fragments = {}
-    for index, token in enumerate(tokens):
-        kind = token.token_type
-        if kind == TokenType.PARAMETER and token.text == "$":
-            return {}, Gap("unsupported_template", Fragment(sql[token.start:tokens[-1].end + 1], "source_excerpt"))
-        window = tokens[index:index + 5]
-        kinds = tuple(part.token_type for part in window)
-        if kinds[:2] != (TokenType.L_BRACE, TokenType.L_BRACE):
-            continue
-        simple = kinds == (
-            TokenType.L_BRACE, TokenType.L_BRACE, TokenType.VAR, TokenType.R_BRACE, TokenType.R_BRACE,
-        )
-        follows_relation = index > 0 and tokens[index - 1].token_type in {TokenType.FROM, TokenType.JOIN}
-        followed_by_dot = index + 5 < len(tokens) and tokens[index + 5].token_type == TokenType.DOT
-        if not simple or not follows_relation or followed_by_dot:
-            end = next(
-                (part.end for part in tokens[index:] if part.token_type == TokenType.R_BRACE),
-                token.end,
-            )
-            end += sql[end + 1:end + 2] == "}"
-            return {}, Gap("unsupported_template", Fragment(sql[token.start:end + 1], "source_excerpt"))
-        fragments[window[2].text.lower()] = sql[token.start:window[-1].end + 1]
-    return fragments, None

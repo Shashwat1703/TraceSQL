@@ -2,7 +2,7 @@
 
 TraceSQL is a proposed SQL debugging workbench for analysts and SQL validation professionals tracking down missing rows, duplicates, or unexpected metrics in complex analytical queries.
 
-**Static SQL X-Ray** maps Databricks SQL dependencies and flags a small set of structural facts and conditional risks. The **Data-Backed SQL Debugger** can run supported native DuckDB investigations on trusted local CSV files or typed in-memory snapshots.
+**Static SQL X-Ray** maps Databricks SQL dependencies and reports structural facts and conditional risks in each query scope. The **Data-Backed SQL Debugger** can run supported native DuckDB investigations on trusted local CSV files or typed in-memory snapshots.
 
 Understand and Plan are complete. The first Build task delivered a local Python package and CLI. The [approved specification](PROJECT_SPEC.md), [architecture decision](docs/planning/provisional-architecture.md) and [support matrix](docs/planning/scope-priorities.md) define the release boundaries.
 
@@ -15,7 +15,7 @@ Use Python 3.13 in an active virtual environment.
 ```console
 python -m pip install .
 tracesql analyze tests/production/fixtures/ordinary.sql
-tracesql analyze tests/production/fixtures/incomplete.sql --json
+tracesql analyze examples/static/parcel_scorecard.sql --json
 ```
 
 The CLI is also available as `python -m tracesql.cli` with the same arguments.
@@ -24,12 +24,12 @@ The CLI is also available as `python -m tracesql.cli` with the same arguments.
 | ---: | --- | --- |
 | 0 | `completed` | The supported checks completed. Findings are advisory and may be present. |
 | 3 | `incomplete` or `unsupported` | Inspect the statement and scope gaps. Unsupported means the analyzer could assess no query region in the script. |
-| 2 | `rejected` | Empty input or invalid UTF-8. Incorrect CLI usage also exits 2 and prints usage. |
+| 2 | `rejected` | Empty input, invalid UTF-8, invalid grain or a resource limit. Incorrect CLI usage also exits 2 and prints usage. |
 | 1 | `failed` | File-read or unexpected analysis failure. |
 
-JSON reports contain statement and scope IDs, catalog-unverified relation names, directed dependency edges, per-capability coverage and clause-level fragments. Source excerpts come from normalized input and regenerated fragments come from the parser. The report supplies statement and scope IDs for navigation and omits exact editor offsets. A completed report covers the initial checks for SELECT star, a right-side literal comparison in a LEFT JOIN's WHERE, and simple join fan-out into a projected SUM. Use the verification guidance to check applicable risks against the target catalog and data.
+The synthetic parcel scorecard returns an incomplete investigation with two statements. Its templated policy relation stays unresolved. Independent scopes still identify the outer-join filter, possible amplification into SUM and other supported findings. The report supplies evidence classes, scope-specific rule states, verified source ranges where available and explicit navigation fallbacks.
 
-The report records the detected input gaps and preserves findings from independent scopes. The analyzer can associate qualified columns with source aliases. Validating catalog columns, expanding stars, broader rule coverage, executing SQL and measuring row effects require separate evidence.
+Use `--grain` once per expected output dimension on a single query. The Python API accepts the same declaration through `expected_grain`. See the [workbench contract, resource limits and JSON examples](docs/guides/static-xray.md).
 
 ## Run native diagnostics from Python
 

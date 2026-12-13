@@ -1,4 +1,4 @@
-"""Initial clause-level detectors. Findings describe potential effects."""
+"""Projection and join diagnostics for the parser-only profile."""
 
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -24,16 +24,18 @@ class RuleMatch:
     consequence: str
     verification: str
     related: tuple[Fragment, ...] = ()
+    node: exp.Expr | None = None
 
 
 def select_stars(scope: Scope) -> Iterator[RuleMatch]:
     if isinstance(scope.expression, exp.Select):
         for item in scope.expression.selects:
-            if item.is_star:
+            star = item.find(exp.Star) if item.is_star else None
+            if star is not None and star.meta.get("source_star"):
                 yield RuleMatch(
                     STAR, rendered(item, "SELECT"), Evidence.STRUCTURAL_FACT, (),
                     "The output projection depends on the available input columns.",
-                    "Compare the output column list in the target catalog with the intended projection.",
+                    "Compare the output column list in the target catalog with the intended projection.", node=item,
                 )
 
 
@@ -46,7 +48,43 @@ def conjuncts(expression: exp.Expr) -> Iterator[exp.Expr]:
         yield expression
 
 
-def risks(scope: Scope, aliases: set[str]) -> Iterator[RuleMatch]:
+def nullable_truths(predicate, alias):
+    """Possible WHERE truth values on an unmatched row. None means outside the profile."""
+    predicate = predicate.unnest()
+    if not any(col.table == alias for col in predicate.find_all(exp.Column)):
+        return {True, False, None}
+    if isinstance(predicate, exp.Or):
+        a, b = nullable_truths(predicate.left, alias), nullable_truths(predicate.right, alias)
+        if a is None or b is None:
+            return None
+        return {True if True in (x, y) else None if None in (x, y) else False for x in a for y in b}
+    if isinstance(predicate, exp.Not):
+        values = nullable_truths(predicate.this, alias)
+        return None if values is None else {None if x is None else not x for x in values}
+    if (isinstance(predicate, (exp.Is, exp.NullSafeEQ)) and isinstance(predicate.expression, exp.Null)
+            and isinstance(predicate.this, exp.Column) and predicate.this.table == alias):
+        return {True}
+    if isinstance(predicate, COMPARISONS):
+        operands = (predicate.left.unnest(), predicate.right.unnest())
+        if all(isinstance(x, (exp.Column, exp.Literal, exp.Boolean)) for x in operands):
+            return {None}
+    return None
+
+
+def supported_equijoin(on, right, prior):
+    if on is None:
+        return False
+    for term in conjuncts(on):
+        if not (isinstance(term, exp.EQ) and isinstance(term.left, exp.Column)
+                and isinstance(term.right, exp.Column)):
+            return False
+        a, b = term.left.table, term.right.table
+        if not ((a == right and b in prior) or (b == right and a in prior)):
+            return False
+    return True
+
+
+def risks(scope: Scope, aliases: set[str], states, observations) -> Iterator[RuleMatch]:
     query = scope.expression
     if not isinstance(query, exp.Select):
         return
@@ -61,35 +99,41 @@ def risks(scope: Scope, aliases: set[str]) -> Iterator[RuleMatch]:
         and any(id(ancestor) in projection_nodes for ancestor in ancestors_in_select(node, query))
     ]
     where = query.args.get("where")
-    for join in query.args.get("joins") or ():
+    joins = query.args.get("joins") or ()
+    for join in joins:
         right = join.this.alias_or_name
         on = join.args.get("on")
-        if join.side == "LEFT" and where and right in aliases:
+        nullable = set()
+        if join.side in {"LEFT", "FULL"} and right in aliases:
+            nullable.add(right)
+        if join.side in {"RIGHT", "FULL"}:
+            if len(joins) == 1:
+                nullable.update(prior & aliases)
+            elif where:
+                states[NULL_REJECTION] = "partial"
+        if nullable and where:
             for predicate in conjuncts(where.this):
-                if not isinstance(predicate, COMPARISONS):
-                    continue
-                operands = ((predicate.left, predicate.right), (predicate.right, predicate.left))
-                if any(
-                    isinstance(column, exp.Column) and column.table == right and isinstance(literal, exp.Literal)
-                    for column, literal in operands
-                ):
+                outcomes = [nullable_truths(predicate, alias) for alias in nullable]
+                if None in outcomes:
+                    states[NULL_REJECTION] = "partial"
+                if any(truths is not None and True not in truths for truths in outcomes):
                     yield RuleMatch(
                         NULL_REJECTION, rendered(predicate, "WHERE"), Evidence.CONDITIONAL_RISK,
-                        ("The LEFT JOIN has unmatched rows and the right-side column resolves as written.",),
-                        "The predicate can exclude NULL-extended rows from the LEFT JOIN.",
-                        "Compare distinct left business keys immediately before and after WHERE. "
+                        ("The outer join produces unmatched rows on the side tested by WHERE.",),
+                        "The predicate can exclude NULL-extended rows from the outer join.",
+                        "Compare preserved-side business keys immediately before and after WHERE. "
                         "Check whether previously unmatched keys disappear.",
-                        (rendered(join, "JOIN"),),
+                        (rendered(join, "JOIN"),), node=predicate,
                     )
 
-        if (
-            join.side in {"", "LEFT"} and join.kind in {"", "INNER", "OUTER"}
-            and isinstance(on, exp.EQ) and isinstance(on.left, exp.Column) and isinstance(on.right, exp.Column)
-            and right in aliases
-            and {on.left.table, on.right.table} <= aliases
-            and ((on.left.table == right and on.right.table in prior)
-                 or (on.right.table == right and on.left.table in prior))
-        ):
+        equijoin = right in aliases and supported_equijoin(on, right, prior & aliases)
+        supported_side = join.side in {"", "LEFT"} and join.kind in {"", "INNER", "OUTER"}
+        if equijoin:
+            observations.append({"kind": "join_cardinality", "alias": right,
+                                 "matches_per_row": "unverified"})
+        if sums and not (equijoin and supported_side):
+            states[FANOUT] = "partial"
+        if equijoin and supported_side:
             measures = [measure for measure in sums if measure.this.table in prior & aliases]
             if measures:
                 yield RuleMatch(
@@ -99,7 +143,7 @@ def risks(scope: Scope, aliases: set[str]) -> Iterator[RuleMatch]:
                     "Multiple matches can repeat values entering SUM.",
                     "Count matches per left input key before aggregation. Compare per-key SUM inputs "
                     "with the intended grain, including keys with zero matches.",
-                    tuple(rendered(measure, "SELECT") for measure in measures),
+                    tuple(rendered(measure, "SELECT") for measure in measures), node=join,
                 )
         prior.add(right)
 

@@ -5,7 +5,8 @@ import sys
 from pathlib import Path
 
 from .report import Gap, Report, Status
-from .static import analyze, make_report
+from .static import analyze, make_report, reject
+from .static_limits import INPUT_BYTES
 
 EXIT_CODES = {
     Status.COMPLETED: 0,
@@ -40,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     subcommands = parser.add_subparsers(dest="command", required=True)
     command = subcommands.add_parser("analyze", help="Analyze a UTF-8 SQL file")
     command.add_argument("file", type=Path)
+    command.add_argument("--grain", action="append", metavar="OUTPUT_NAME",
+                         help="Expected output grain dimension (repeat for a composite grain)")
     command.add_argument("--json", action="store_true", help="Emit the versioned JSON report")
     command = subcommands.add_parser("diagnose", help="Diagnose trusted local CSV data and emit JSON")
     command.add_argument("file", type=Path, help="DuckDB SQL file")
@@ -59,7 +62,13 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_CODES[report.status]
 
     try:
-        sql = args.file.read_bytes().decode("utf-8")
+        with args.file.open("rb") as stream:
+            data = stream.read(INPUT_BYTES + 1)
+        if len(data) > INPUT_BYTES:
+            report = reject("input_byte_limit")
+        else:
+            sql = data.decode("utf-8")
+            report = analyze(sql, expected_grain=args.grain) if args.grain else analyze(sql)
     except UnicodeDecodeError:
         report = make_report(
             Status.REJECTED, None, gaps=(Gap("invalid_encoding", detail="Provide a UTF-8 SQL file."),),
@@ -68,14 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         report = make_report(
             Status.FAILED, None, gaps=(Gap("input_read_failed", detail="Could not read the SQL file."),),
         )
-    else:
-        try:
-            report = analyze(sql)
-        except Exception as error:
-            report = make_report(
-                Status.FAILED, None,
-                gaps=(Gap("analysis_failed", detail=f"Unexpected analysis error ({type(error).__name__})."),),
-            )
+    except Exception as error:
+        report = make_report(
+            Status.FAILED, None,
+            gaps=(Gap("analysis_failed", detail=f"Unexpected analysis error ({type(error).__name__})."),),
+        )
 
     if args.json:
         sys.stdout.buffer.write(report.to_json().encode("utf-8"))

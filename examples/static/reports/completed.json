@@ -1,0 +1,176 @@
+{
+  "coverage": {
+    "column_references": "complete",
+    "cross_engine_comparison": "not_applicable",
+    "declared_grain": "not_applicable",
+    "division_zero": "not_applicable",
+    "execution": "not_applicable",
+    "input_resolution": "complete",
+    "instrumentation": "not_applicable",
+    "join_fanout": "not_applicable",
+    "not_in_null": "not_applicable",
+    "null_comparison": "not_applicable",
+    "outer_join_null_rejection": "not_applicable",
+    "parse": "complete",
+    "scope_graph": "complete",
+    "select_star": "complete",
+    "set_operation": "not_applicable",
+    "source_relations": "complete",
+    "statement_boundaries": "complete",
+    "temporal_join": "not_applicable",
+    "translation": "not_applicable",
+    "window_order_ties": "not_applicable"
+  },
+  "dialect": "databricks",
+  "execution_engine": null,
+  "findings": [
+    {
+      "assumptions": [],
+      "confidence": "high",
+      "consequence": "The output projection depends on the available input columns.",
+      "evidence": "structural_fact",
+      "fragment": {
+        "clause": "SELECT",
+        "precision": "regenerated",
+        "sql": "s.*"
+      },
+      "id": "s1/root/select_star[1]",
+      "limitations": [
+        "Expanded columns require catalog metadata."
+      ],
+      "navigation": {
+        "clause": null,
+        "end": 10,
+        "precision": "source_excerpt",
+        "sql": "s.*",
+        "start": 7
+      },
+      "related_fragments": [],
+      "rule_id": "select_star",
+      "scope_id": "s1/root",
+      "severity": "info",
+      "statement_id": "s1",
+      "verification": "Compare the output column list in the target catalog with the intended projection."
+    }
+  ],
+  "gaps": [],
+  "limitations": [
+    "Catalog objects, columns on base relations and actual row impact are unverified.",
+    "Rule coverage applies to the listed detectors and their supported expression shapes.",
+    "Star expansion, data-backed diagnostics and Databricks execution require separate evidence."
+  ],
+  "mode": "static",
+  "parser": {
+    "name": "sqlglot",
+    "version": "30.40.0"
+  },
+  "provenance": {
+    "analyzer_version": "0.1.0",
+    "input_sha256": "a2ebe4d5b9fa3230c56f6f9f52f5bb0f2e7c28b66655b2c65ac9aac2b948c1f1",
+    "normalization": "UTF-8 with optional initial BOM, LF newlines",
+    "profile": "databricks-static-1"
+  },
+  "schema_version": "1.0",
+  "source_relations": [
+    {
+      "id": "relation:demo.yard",
+      "kind": "catalog_unverified",
+      "name": "demo.yard"
+    }
+  ],
+  "statements": [
+    {
+      "coverage": {
+        "column_references": "complete",
+        "cross_engine_comparison": "not_applicable",
+        "declared_grain": "not_applicable",
+        "division_zero": "not_applicable",
+        "execution": "not_applicable",
+        "input_resolution": "complete",
+        "instrumentation": "not_applicable",
+        "join_fanout": "not_applicable",
+        "not_in_null": "not_applicable",
+        "null_comparison": "not_applicable",
+        "outer_join_null_rejection": "not_applicable",
+        "parse": "complete",
+        "scope_graph": "complete",
+        "select_star": "complete",
+        "set_operation": "not_applicable",
+        "source_relations": "complete",
+        "statement_boundaries": "complete",
+        "temporal_join": "not_applicable",
+        "translation": "not_applicable",
+        "window_order_ties": "not_applicable"
+      },
+      "dependencies": [
+        {
+          "alias": "s",
+          "kind": "reads_relation",
+          "source_id": "s1/root",
+          "target_id": "relation:demo.yard"
+        }
+      ],
+      "expected_grain": [],
+      "fragment": {
+        "clause": null,
+        "end": 30,
+        "precision": "source_statement",
+        "sql": "SELECT s.* FROM demo.yard AS s",
+        "start": 0
+      },
+      "gaps": [],
+      "id": "s1",
+      "scopes": [
+        {
+          "column_references": [
+            {
+              "fragment": {
+                "clause": null,
+                "precision": "regenerated",
+                "sql": "s.*"
+              },
+              "resolution": "qualified_source",
+              "source_scope_id": "s1/root",
+              "target_id": "relation:demo.yard"
+            }
+          ],
+          "dependency_gap_scope_ids": [],
+          "fragment": {
+            "clause": "SELECT",
+            "precision": "regenerated",
+            "sql": "s.*"
+          },
+          "gaps": [],
+          "grouping": null,
+          "id": "s1/root",
+          "joins": [],
+          "kind": "root",
+          "navigation": {
+            "clause": null,
+            "end": 10,
+            "precision": "source_excerpt",
+            "sql": "s.*",
+            "start": 7
+          },
+          "observations": [],
+          "parent_id": null,
+          "rule_states": {
+            "declared_grain": "not_applicable",
+            "division_zero": "not_applicable",
+            "join_fanout": "not_applicable",
+            "not_in_null": "not_applicable",
+            "null_comparison": "not_applicable",
+            "outer_join_null_rejection": "not_applicable",
+            "select_star": "finding",
+            "set_operation": "not_applicable",
+            "temporal_join": "not_applicable",
+            "window_order_ties": "not_applicable"
+          }
+        }
+      ],
+      "status": "completed",
+      "templates": []
+    }
+  ],
+  "status": "completed"
+}

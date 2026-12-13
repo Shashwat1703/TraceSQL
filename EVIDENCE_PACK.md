@@ -28,6 +28,8 @@ T010-E-F reproduced and corrected four defects and one defensive verification we
 
 T010-E-C resolved the independent retest condition by preserving the snapshot digest within the report byte cap. All 340 local regressions passed. [Checkpoint closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure).
 
+T011 extended the production static engine with enterprise template handling, per-scope rule outcomes, declared grain, source navigation and resource budgets. The synthetic parcel report matched its hand-labelled graph and findings. T011-R2 independently approved all four targeted corrections. All 431 production and feasibility regressions passed. [Level 3 static implementation and verification](evidence/t011-static-xray.md).
+
 ### Test
 
 Pending.

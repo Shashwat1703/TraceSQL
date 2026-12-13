@@ -1,26 +1,35 @@
 """Headless, parser-only Databricks static analysis."""
 
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
+from json import JSONEncoder
 from hashlib import sha256
 from importlib.metadata import version
 from urllib.parse import quote
+import re
 
-from sqlglot import exp, parse_one, tokenize
+from sqlglot.dialects.databricks import Databricks
+from sqlglot.errors import ErrorLevel
+
+from sqlglot import exp, tokenize
 from sqlglot.errors import OptimizeError, ParseError, TokenError
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.scope import Scope as ParserScope, traverse_scope
 
 from . import static_rules as rules
 from .report import (
-    ColumnReference, Coverage, Dependency, Engine, Evidence, Finding, Fragment,
-    Gap, Provenance, Report, Scope, SourceRelation, Statement, Status,
+    ColumnReference, Coverage, Dependency, Engine, Evidence, StaticFinding as Finding,
+    Gap, Provenance, Report, StaticScope, SourceRelation, StaticStatement as Statement, Status,
 )
-from .static_sql import DIALECT, Region, relation_templates, rendered, statement_regions
+from . import static_limits as limits
+from .static_semantics import RULES, evaluate
+from .static_sql import (CLOSERS, OPENERS, DIALECT, Navigator, Region, excerpt, rendered, restorations,
+                         restored, statement_regions)
+from .static_templates import SLOT, prepare
 
 CAPABILITIES = (
     "statement_boundaries", "parse", "scope_graph", "source_relations",
-    "column_references", "input_resolution", rules.STAR, rules.NULL_REJECTION, rules.FANOUT,
+    "column_references", "input_resolution", *RULES,
 )
 LIMITATIONS = (
     "Catalog objects, columns on base relations and actual row impact are unverified.",
@@ -58,9 +67,51 @@ def make_report(status: Status, sql: str | None, **sections) -> Report:
     )
 
 
-def analyze(sql: str) -> Report:
-    """Analyze SQL text. Adapter I/O and unexpected faults are handled by the caller."""
-    sql = normalize_sql(sql)
+class StaticParser(Databricks.Parser):
+    def _warn_unsupported(self):
+        # The upstream fallback logs caller SQL. The statement gap conveys this outcome.
+        pass
+
+
+def reject(code):
+    return make_report(Status.REJECTED, None, gaps=(Gap(code),))
+
+
+def analyze(sql: str, *, expected_grain: list[str] | tuple[str, ...] | None = None) -> Report:
+    """Inspect bounded SQL. Grain names refer to output dimensions of a single statement."""
+    if not isinstance(sql, str):
+        return reject("invalid_input")
+    try:
+        limits.check(len(sql), limits.INPUT_BYTES, "input_byte_limit")
+        limits.check(len(sql.encode("utf-8")), limits.INPUT_BYTES, "input_byte_limit")
+        if expected_grain is not None and (
+            not isinstance(expected_grain, (list, tuple)) or not 1 <= len(expected_grain) <= 32
+            or any(not isinstance(name, str) or len(name) > 128 or
+                   not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) for name in expected_grain)
+            or len({name.lower() for name in expected_grain}) != len(expected_grain)
+        ):
+            return reject("invalid_expected_grain")
+        report = analyze_script(normalize_sql(sql), {n.lower() for n in expected_grain or ()})
+        # Match Report.to_json's pretty JSON, stopping before building an oversized string.
+        encoder = JSONEncoder(indent=2, sort_keys=True,
+                              default=lambda obj: {f.name: getattr(obj, f.name) for f in fields(obj)})
+        size = 1  # terminating newline
+        for piece in encoder.iterencode(report):
+            size += len(piece)  # ensure_ascii=True
+            limits.check(size, limits.REPORT_BYTES, "report_byte_limit")
+        return report
+    except UnicodeEncodeError:
+        return reject("invalid_encoding")
+    except limits.LimitExceeded as error:
+        return reject(error.code)
+    except RecursionError:
+        return reject("nesting_limit")
+    except Exception:
+        # Adapter boundary for unexpected parser faults. Exclude exception text and caller input.
+        return make_report(Status.FAILED, None, gaps=(Gap("analysis_failed"),))
+
+
+def analyze_script(sql, declared):
     try:
         tokens = tokenize(sql, read=DIALECT)
     except TokenError:
@@ -69,10 +120,23 @@ def analyze(sql: str) -> Report:
             coverage=coverage(Coverage.NOT_ASSESSED, statement_boundaries=Coverage.UNSUPPORTED),
             gaps=(Gap("token_error", detail="The tokenizer could not establish script boundaries."),),
         )
+    limits.check(len(tokens), limits.TOKENS, "token_limit")
+    depth = 0
+    for token in tokens:
+        if token.token_type in OPENERS or token.token_type.name == "CASE":
+            depth += 1
+            limits.check(depth, limits.NESTING, "nesting_limit")
+        elif token.token_type in CLOSERS or token.token_type.name == "END":
+            depth = max(0, depth - 1)
+    regions = list(statement_regions(sql, tokens))
+    limits.check(len(regions), limits.STATEMENTS, "statement_limit")
+    if declared and len(regions) != 1:
+        return reject("grain_requires_single_statement")
     statements, findings, relations = [], [], set()
+    budget = Counter()
     session_unknown = False
-    for number, region in enumerate(statement_regions(sql, tokens), 1):
-        result = analyze_region(sql, region, f"s{number}", session_unknown)
+    for number, region in enumerate(regions, 1):
+        result = analyze_region(sql, region, f"s{number}", session_unknown, declared, budget)
         statements.append(result.statement)
         findings.extend(result.findings)
         relations.update(result.relations)
@@ -105,14 +169,17 @@ class RegionResult:
     may_change_session: bool = False
 
 
-def analyze_region(sql: str, region: Region, statement_id: str, session_unknown: bool) -> RegionResult:
-    original = Fragment(region.sql, "source_statement")
+def analyze_region(sql: str, region: Region, statement_id: str, session_unknown: bool,
+                   declared, budget) -> RegionResult:
+    start = region.tokens[0].start
+    original = excerpt(sql, start, start + len(region.sql), "source_statement")
+    templates = {}
 
     def unsupported(gap: Gap, changes_session: bool = False, **assessed: Coverage) -> RegionResult:
         assessed.setdefault("statement_boundaries", Coverage.COMPLETE)
         return RegionResult(
             Statement(statement_id, Status.UNSUPPORTED, coverage(Coverage.NOT_ASSESSED, **assessed),
-                      original, (gap,)),
+                      original, (gap,), templates=tuple(templates.values()), expected_grain=tuple(sorted(declared))),
             may_change_session=changes_session,
         )
 
@@ -121,30 +188,65 @@ def analyze_region(sql: str, region: Region, statement_id: str, session_unknown:
             Gap("unmodeled_statement_boundary", original),
             statement_boundaries=Coverage.UNSUPPORTED,
         )
-    templates, gap = relation_templates(sql, region.tokens)
-    if gap:
-        return unsupported(gap, changes_session=not starts_query(region))
+    prepared = prepare(sql, region)
+    templates = prepared.slots
+    if prepared.gap:
+        return unsupported(prepared.gap, changes_session=not starts_query(region))
     try:
-        tree = parse_one(region.sql, read=DIALECT)
+        parser = StaticParser(dialect=Databricks(), max_nodes=limits.AST_NODES,
+                              error_level=ErrorLevel.IMMEDIATE)
+        trees = parser.parse(tokenize(prepared.sql, read=DIALECT), prepared.sql)
+        if len(trees) != 1 or trees[0] is None:
+            return unsupported(Gap("parse_error"))
+        tree = trees[0]
+        stack = [(tree, 1)]
+        while stack:
+            node, depth = stack.pop()
+            if isinstance(node, exp.Star):
+                position = node.meta.get("start")
+                node.meta["source_star"] = position is not None and prepared.sql[position:position + 1] == "*"
+            budget["ast"] += 1
+            limits.check(budget["ast"], limits.AST_NODES, "ast_node_limit")
+            limits.check(depth, limits.AST_DEPTH, "ast_depth_limit")
+            stack.extend((child, depth + 1) for child in node.iter_expressions())
     except ParseError as error:
+        message = error.errors[0]["description"] if error.errors else ""
+        if message.startswith("Maximum number of AST nodes"):
+            raise limits.LimitExceeded("ast_node_limit") from None
+        if message.startswith("Maximum recursion depth"):
+            raise limits.LimitExceeded("nesting_limit") from None
         return unsupported(
-            Gap("parse_error", detail=error.errors[0]["description"]),
+            Gap("parse_error", detail="The Databricks parser could not parse this statement."),
             changes_session=not starts_query(region), parse=Coverage.UNSUPPORTED,
         )
-    with_clause = tree.args.get("with_")
-    if not isinstance(tree, (exp.Select, exp.SetOperation)) or tree.find(exp.Into, exp.Command):
+    if not isinstance(tree, (exp.Select, exp.SetOperation)) or tree.find(exp.Into, exp.Command, exp.DML, exp.DDL):
         return unsupported(Gap("unsupported_statement", original), changes_session=True,
                            parse=Coverage.COMPLETE)
-    if with_clause and with_clause.recursive:
+    for table in tree.find_all(exp.Table):
+        if isinstance(table.this, exp.Placeholder) and table.this.name in templates:
+            name = table.this.name
+            templates[name] = replace(templates[name], kind="identifier", transformation="opaque_relation_parameter")
+    table_parts = {part.name for table in tree.find_all(exp.Table) for part in table.parts
+                   if isinstance(part, exp.Identifier)}
+    for name, item in templates.items():
+        if item.transformation == "opaque_relation" and name not in table_parts:
+            return unsupported(Gap("unsupported_template", item.fragment))
+    if any(SLOT.search(name) for name in table_parts):
+        return unsupported(Gap("unsupported_template", original))
+    if any(clause.recursive for clause in tree.find_all(exp.With)):
         return unsupported(Gap("unsupported_statement", original),
                            parse=Coverage.COMPLETE)
+    restore_token = restorations.set(templates)
     try:
         return analyze_query(
             normalize_identifiers(tree, dialect=DIALECT), templates, statement_id, original, session_unknown,
+            declared, budget, Navigator(sql, region, prepared.edits),
         )
-    except OptimizeError as error:
-        return unsupported(Gap("unsupported_scope", detail=str(error)),
+    except OptimizeError:
+        return unsupported(Gap("unsupported_scope", detail="Scope names or sources could not be resolved."),
                            parse=Coverage.COMPLETE, scope_graph=Coverage.UNSUPPORTED)
+    finally:
+        restorations.reset(restore_token)
 
 
 def starts_query(region: Region) -> bool:
@@ -183,6 +285,17 @@ class Source:
     columns: frozenset[str] | None = None
 
 
+def known_width(query):
+    if isinstance(query, exp.Subquery):
+        return known_width(query.this)
+    if isinstance(query, exp.SetOperation):
+        left = known_width(query.left)
+        return left if left is not None and left == known_width(query.right) else None
+    if isinstance(query, exp.Select) and not any(item.is_star for item in query.selects):
+        return len(query.selects)
+    return None
+
+
 def source_details(source, ids, templates) -> tuple[Source | None, SourceRelation | None, Gap | None]:
     if isinstance(source, ParserScope) and source in ids and not source.is_udtf:
         outputs = source.outer_columns or [
@@ -190,20 +303,22 @@ def source_details(source, ids, templates) -> tuple[Source | None, SourceRelatio
             for item in source.expression.selects
         ]
         columns = (
-            frozenset(outputs) if all(outputs) and "*" not in outputs and len(set(outputs)) == len(outputs)
+            frozenset(outputs) if outputs and len(outputs) == known_width(source.expression)
+            and all(outputs) and "*" not in outputs and len(set(outputs)) == len(outputs)
             else None
         )
         return Source(ids[source], "reads_scope", columns), None, None
     if isinstance(source, exp.Table) and isinstance(source.this, exp.Identifier):
-        name = ".".join(rendered(part).sql for part in source.parts)
+        for part in source.parts:
+            if part.name in templates:
+                return None, None, Gap("relation_template", templates[part.name].fragment)
+        name = ".".join(part.sql(dialect=DIALECT, comments=False) for part in source.parts)
         relation = SourceRelation(f"relation:{name}", name)
         return Source(relation.id, "reads_relation"), relation, None
     expression = source.expression if isinstance(source, ParserScope) else source
     expression = expression.this if isinstance(expression, exp.Table) else expression
-    if isinstance(expression, exp.Placeholder) and expression.args.get("widget"):
-        inner = expression.this
-        if isinstance(inner, exp.Placeholder) and inner.name in templates:
-            return None, None, Gap("relation_template", Fragment(templates[inner.name], "source_excerpt"))
+    if isinstance(expression, exp.Placeholder) and expression.name in templates:
+        return None, None, Gap("relation_template", templates[expression.name].fragment)
     if isinstance(expression, exp.Anonymous) and expression.name.upper() == "IDENTIFIER":
         return None, None, Gap("identifier_parameter", rendered(expression))
     return None, None, Gap("unsupported_relation", rendered(expression))
@@ -223,6 +338,8 @@ def resolve_column(column, scope, sources, ids):
         target = sources[owner][column.table]
         if target is None:
             return None, Gap("unresolved_source_column", fragment)
+        if target.kind == "reads_scope" and target.columns is None and not column.is_star:
+            return None, Gap("uncertain_projection", fragment)
         if target.columns is not None and not column.is_star and column.name not in target.columns:
             return None, Gap("unknown_projected_column", fragment)
         resolution = "qualified_source" if owner is scope else "correlated_source"
@@ -255,10 +372,12 @@ def reachable_gaps(scope, dependencies, local_gaps):
     return affected
 
 
-def analyze_query(tree, templates, statement_id, original, session_unknown):
+def analyze_query(tree, templates, statement_id, original, session_unknown, declared, budget, navigator):
     scopes = traverse_scope(tree)
     if not scopes:
         raise OptimizeError("The parser did not provide a supported query scope")
+    budget["scopes"] += len(scopes)
+    limits.check(budget["scopes"], limits.SCOPES, "scope_limit")
     ids = scope_ids(scopes, statement_id)
     sources = {scope: {} for scope in scopes}
     local_gaps = {scope: [] for scope in scopes}
@@ -269,6 +388,8 @@ def analyze_query(tree, templates, statement_id, original, session_unknown):
 
     for scope in scopes:
         scope_id = ids[scope]
+        budget["edges"] += len(scope.subquery_scopes) + len(scope.set_operation_scopes) + len(scope.selected_sources)
+        limits.check(budget["edges"], limits.EDGES, "dependency_limit")
         for related, kind in (
             (scope.subquery_scopes, "uses_subquery"),
             (scope.set_operation_scopes, "uses_set_operand"),
@@ -293,7 +414,7 @@ def analyze_query(tree, templates, statement_id, original, session_unknown):
                     f"{scope_id}/input[{len(sources[scope])}]"
                 )
                 local_gaps[scope].append(replace(gap, id=target_id))
-                edges.append(Dependency(scope_id, target_id, "unresolved_input", alias))
+                edges.append(Dependency(scope_id, target_id, "unresolved_input", restored(alias)))
                 if isinstance(selected, ParserScope) and selected in ids:
                     dependencies[scope].add(selected)
                 continue
@@ -303,12 +424,16 @@ def analyze_query(tree, templates, statement_id, original, session_unknown):
             else:
                 dependencies[scope].add(selected)
 
+    scopes_by_id = {scope_id: scope for scope, scope_id in ids.items()}
     columns = {}
     for scope in scopes:
         references = []
         for placeholder in scope.find_all(exp.Placeholder):
             if not placeholder.args.get("widget"):
-                local_gaps[scope].append(Gap("unbound_value", rendered(placeholder)))
+                item = templates.get(placeholder.name)
+                if not item or item.kind == "value":
+                    local_gaps[scope].append(Gap("unbound_value", item.fragment if item else rendered(placeholder)))
+        correlated = set()
         for column in scope.find_all(exp.Column):
             reference, gap = resolve_column(column, scope, sources, ids)
             if gap:
@@ -316,43 +441,63 @@ def analyze_query(tree, templates, statement_id, original, session_unknown):
                 local_gaps[scope].append(gap)
             else:
                 references.append(reference)
+                if reference.resolution == "correlated_source":
+                    correlated.add((reference.target_id, column.table))
+                    if reference.target_id in scopes_by_id:
+                        dependencies[scope].add(scopes_by_id[reference.target_id])
+        budget["edges"] += len(correlated)
+        limits.check(budget["edges"], limits.EDGES, "dependency_limit")
+        edges.extend(Dependency(ids[scope], target, "correlates_to", alias)
+                     for target, alias in sorted(correlated))
         columns[scope] = tuple(dict.fromkeys(references))
 
-    risks_skipped = False
+    rule_states = {rule: [] for rule in RULES}
     for scope in scopes:
         affected = reachable_gaps(scope, dependencies, local_gaps)
         parent_id = ids[scope.parent] if scope.parent is not None else None
         scope_id = ids[scope]
-        scope_reports.append(Scope(
+        blocked = session_unknown or any(
+            gap.code != "unbound_value" for item in affected | {scope} for gap in local_gaps[item]
+        )
+        matches, states, observations = evaluate(scope, set(sources[scope]), blocked, declared,
+                                                 limits.FINDINGS - budget["findings"])
+        budget["findings"] += len(matches)
+        for rule, state in states.items():
+            rule_states[rule].append(state)
+        query = scope.expression
+        group = query.args.get("group")
+        projection = query.selects[0] if query.selects else None
+        snippet = rendered(projection, "SELECT") if projection is not None else None
+        scope_reports.append(StaticScope(
             scope_id, parent_id, scope.scope_type.name.lower(), tuple(dict.fromkeys(local_gaps[scope])),
             tuple(sorted(ids[item] for item in affected)), columns[scope],
+            snippet,
+            tuple(rendered(j, "JOIN") for j in query.args.get("joins") or ()),
+            rendered(group, "GROUP BY") if group else None, states, observations,
+            navigator.locate(projection, snippet) if snippet else None,
         ))
-        matches = list(rules.select_stars(scope))
-        if isinstance(scope.expression, exp.Select):
-            blocked = session_unknown or any(
-                gap.code != "unbound_value" for item in affected | {scope} for gap in local_gaps[item]
-            )
-            risks_skipped |= blocked
-            if not blocked:
-                matches.extend(rules.risks(scope, set(sources[scope])))
         counts = Counter()
         for match in matches:
             counts[match.rule] += 1
-            advisory = match.evidence == Evidence.CONDITIONAL_RISK
+            advisory = match.evidence != Evidence.STRUCTURAL_FACT
             findings.append(Finding(
                 f"{scope_id}/{match.rule}[{counts[match.rule]}]", match.rule, statement_id, scope_id,
                 match.fragment, "medium" if advisory else "info",
                 "conditional" if advisory else "high", match.evidence, match.assumptions,
                 ("Static SQL establishes the expression shape. Catalog, data and intent remain unverified.",)
-                if advisory else ("Expanded columns require catalog metadata.",),
+                if advisory else (("Expanded columns require catalog metadata.",) if match.rule == rules.STAR
+                                  else ("Expression semantics do not establish the observed row impact.",)),
                 match.consequence, match.verification, match.related,
+                navigator.locate(match.node, match.fragment),
             ))
 
     gaps = (
         (Gap("unmodeled_session_context", detail="A preceding statement may change name resolution."),)
         if session_unknown else ()
     )
-    status = Status.INCOMPLETE if gaps or any(local_gaps.values()) else Status.COMPLETED
+    limited = any(state in {"partial", "blocked"} for states in rule_states.values() for state in states)
+    grain_unavailable = declared and "unsupported" in rule_states["declared_grain"]
+    status = Status.INCOMPLETE if gaps or any(local_gaps.values()) or limited or grain_unavailable else Status.COMPLETED
     assessed = coverage(Coverage.COMPLETE)
     if source_gap or session_unknown:
         assessed["source_relations"] = Coverage.PARTIAL
@@ -362,9 +507,16 @@ def analyze_query(tree, templates, statement_id, original, session_unknown):
         gap.code == "unbound_value" for gaps_in_scope in local_gaps.values() for gap in gaps_in_scope
     ):
         assessed["input_resolution"] = Coverage.PARTIAL
-    if risks_skipped:
-        assessed[rules.NULL_REJECTION] = assessed[rules.FANOUT] = Coverage.PARTIAL
+    for rule, states in rule_states.items():
+        applicable = set(states) - {"not_applicable"}
+        if not applicable:
+            assessed[rule] = Coverage.NOT_APPLICABLE
+        elif applicable == {"unsupported"}:
+            assessed[rule] = Coverage.UNSUPPORTED
+        elif applicable & {"partial", "blocked", "unsupported"}:
+            assessed[rule] = Coverage.PARTIAL
     return RegionResult(
-        Statement(statement_id, status, assessed, original, gaps, tuple(scope_reports), tuple(edges)),
+        Statement(statement_id, status, assessed, original, gaps, tuple(scope_reports), tuple(edges),
+                  tuple(templates.values()), tuple(sorted(declared))),
         tuple(findings), frozenset(relations),
     )

@@ -34,3 +34,5 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T010-E | Production generalized diagnostics for typed snapshots and CSV | Implementation, review and remediation complete for the trusted-local profile. [Closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure). |
 | T010-E-F | Targeted corrections from independent generalized engine review | R-01 through R-05 confirmed by independent retest. |
 | T010-E-C | Final snapshot provenance correction and checkpoint | R-06 corrected and 340 local regressions passed. [Closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure). |
+| T011 | Advanced production Static SQL X-Ray | Complete. T011-R2 independently approved after T011-F. 431 verified regressions. Checkpoint closure evidence recorded. [Level 3 evidence](evidence/t011-static-xray.md). |
+| T011-F | Targeted correction of S-01 through S-04 | Locally verified, 431 regressions passed. Awaiting independent retest and owner approval. |

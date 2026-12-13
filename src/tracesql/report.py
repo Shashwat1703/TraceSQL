@@ -41,6 +41,21 @@ class Fragment:
 
 
 @dataclass(frozen=True)
+class SourceFragment(Fragment):
+    """Half-open Unicode code-point offsets in the normalized input."""
+
+    start: int = 0
+    end: int = 0
+
+
+@dataclass(frozen=True)
+class Template:
+    kind: str
+    fragment: SourceFragment
+    transformation: str
+
+
+@dataclass(frozen=True)
 class Gap:
     code: str
     fragment: Fragment | None = None
@@ -63,6 +78,11 @@ class Finding:
     consequence: str
     verification: str
     related_fragments: tuple[Fragment, ...] = ()
+
+
+@dataclass(frozen=True)
+class StaticFinding(Finding):
+    navigation: SourceFragment | None = None
 
 
 @dataclass(frozen=True)
@@ -99,6 +119,16 @@ class Scope:
 
 
 @dataclass(frozen=True)
+class StaticScope(Scope):
+    fragment: Fragment | None = None
+    joins: tuple[Fragment, ...] = ()
+    grouping: Fragment | None = None
+    rule_states: dict[str, str] | None = None
+    observations: tuple[dict, ...] = ()
+    navigation: SourceFragment | None = None
+
+
+@dataclass(frozen=True)
 class Statement:
     id: str
     status: Status
@@ -107,6 +137,12 @@ class Statement:
     gaps: tuple[Gap, ...] = ()
     scopes: tuple[Scope, ...] = ()
     dependencies: tuple[Dependency, ...] = ()
+
+
+@dataclass(frozen=True)
+class StaticStatement(Statement):
+    templates: tuple[Template, ...] = ()
+    expected_grain: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,55 @@
+{
+  "coverage": {
+    "column_references": "not_assessed",
+    "cross_engine_comparison": "not_applicable",
+    "declared_grain": "not_assessed",
+    "division_zero": "not_assessed",
+    "execution": "not_applicable",
+    "input_resolution": "not_assessed",
+    "instrumentation": "not_applicable",
+    "join_fanout": "not_assessed",
+    "not_in_null": "not_assessed",
+    "null_comparison": "not_assessed",
+    "outer_join_null_rejection": "not_assessed",
+    "parse": "not_assessed",
+    "scope_graph": "not_assessed",
+    "select_star": "not_assessed",
+    "set_operation": "not_assessed",
+    "source_relations": "not_assessed",
+    "statement_boundaries": "not_assessed",
+    "temporal_join": "not_assessed",
+    "translation": "not_applicable",
+    "window_order_ties": "not_assessed"
+  },
+  "dialect": "databricks",
+  "execution_engine": null,
+  "findings": [],
+  "gaps": [
+    {
+      "code": "statement_limit",
+      "detail": null,
+      "fragment": null,
+      "id": null
+    }
+  ],
+  "limitations": [
+    "Catalog objects, columns on base relations and actual row impact are unverified.",
+    "Rule coverage applies to the listed detectors and their supported expression shapes.",
+    "Star expansion, data-backed diagnostics and Databricks execution require separate evidence."
+  ],
+  "mode": "static",
+  "parser": {
+    "name": "sqlglot",
+    "version": "30.40.0"
+  },
+  "provenance": {
+    "analyzer_version": "0.1.0",
+    "input_sha256": null,
+    "normalization": "UTF-8 with optional initial BOM, LF newlines",
+    "profile": "databricks-static-1"
+  },
+  "schema_version": "1.0",
+  "source_relations": [],
+  "statements": [],
+  "status": "rejected"
+}
