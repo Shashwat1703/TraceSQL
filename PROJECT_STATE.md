@@ -14,7 +14,8 @@ T001 through T004-B are complete according to the project owner. They covered en
 - Render Free is the first preview candidate with a zero-spend ceiling. Check entitlements and resource fit and obtain separate deployment authorization before previewing.
 - Build is in progress. The owner-approved T010-A checkpoint was pushed and remote CI passed after a checkout-only fixture correction. The official Test stage is pending. [Checkpoint and remote CI](evidence/t010-b-native.md#t010-a-checkpoint)
 - T010-B delivered the trusted-local native baseline and checkpoint adapter. The owner-approved checkpoint `1103aed` was pushed and passed remote CI. [Git and CI evidence](evidence/t010-c-csv.md#t010-b-checkpoint)
-- T010-C delivered bounded typed CSV ingestion and integrated reports for local native investigations. The combined local suite passed 203 tests. Parquet remains conditional. The next recommended task is planner feasibility for a nonrecursive CTE and a second JOIN. [CSV integration evidence](evidence/t010-c-csv.md)
+- T010-C delivered bounded typed CSV ingestion and integrated reports for local native investigations. The owner-approved checkpoint `9a447d6` was pushed and passed GitHub Actions. Parquet remains conditional. [CSV integration evidence](evidence/t010-c-csv.md) · [T010-C checkpoint](evidence/t010-d-planner.md#t010-c-checkpoint)
+- T010-D verified bounded nonrecursive CTEs, sequential INNER and LEFT JOIN checkpoints, declared output grain and a renamed six-CTE synthetic query. The prototype is isolated in the feasibility suite. Production promotion awaits owner review. [Level 3 feasibility record](evidence/t010-d-planner.md)
 - [Owner-directed Build priorities](docs/planning/scope-priorities.md#owner-directed-build-priorities--t010-a) put core interaction and evidence presentation on the P0 path. [Static review candidates](evidence/t010-a-build.md#owner-review-and-approval)
 
 ## Development environment

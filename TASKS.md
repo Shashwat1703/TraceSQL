@@ -29,5 +29,5 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T009-E | Final architecture approval and Plan closure | Owner approved. Plan complete. [Closeout checks](evidence/t009-e-plan-closure.md). |
 | T010-A | Production foundation and static vertical slice | Owner-approved and pushed. Remote CI passed after a checkout-only fix. [Checkpoint evidence](evidence/t010-b-native.md#t010-a-checkpoint). |
 | T010-B | Bounded native baseline and checkpoint adapter | Owner-approved and pushed. Remote CI and CLI smoke passed. [Checkpoint evidence](evidence/t010-c-csv.md#t010-b-checkpoint). |
-| T010-C | Typed CSV adapter for the native snapshot | Complete locally. CSV ingestion and native integration verified, 203 tests passed. [Build evidence](evidence/t010-c-csv.md). |
-| T010-D | Planner feasibility for CTE and multiple JOIN checkpoints | Recommended next, pending owner authorization. |
+| T010-C | Typed CSV adapter for the native snapshot | Owner-approved and pushed as `9a447d6`. Local regression and remote CI passed. [Checkpoint evidence](evidence/t010-d-planner.md#t010-c-checkpoint). |
+| T010-D | Deterministic planner feasibility for CTEs, multiple JOINs and declared grain | Mandatory experiments passed for the bounded native profile. 46 focused tests passed. Working-tree result awaits owner review. [Level 3 evidence](evidence/t010-d-planner.md). |

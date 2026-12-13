@@ -20,6 +20,8 @@ T010-B verified untouched typed DuckDB baselines, join and WHERE checkpoints, gr
 
 T010-C verified bounded typed CSV, logical snapshot identity, native reconciliation and population limitations through the same production adapter. The approved T010-B checkpoint passed GitHub Actions. [CSV Build and T010-B CI evidence](evidence/t010-c-csv.md).
 
+T010-D verified dependency-pruned CTE and JOIN queries, declared output grain and exact DECIMAL contributions on synthetic DuckDB populations. The six-CTE query passed after renaming its inputs and scopes. The owner-approved T010-C commit passed GitHub Actions. [Level 3 planner and T010-C CI evidence](evidence/t010-d-planner.md).
+
 ### Test
 
 Pending.

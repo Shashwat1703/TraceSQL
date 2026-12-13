@@ -36,3 +36,5 @@ T010-A used Codex terminal inspection, scoped dependency installation, skill-cre
 T010-B used scoped Git and GitHub CLI operations to verify the approved checkpoint, diagnose an actual CI failure and confirm its successful rerun. Manual SQL golden-verification skill use guided independent typed baseline and checkpoint expectations, including the projection/filter and mismatch controls. [T010-B evidence](t010-b-native.md).
 
 T010-C used scoped Git and GitHub CLI to checkpoint the approved T010-B changes and inspect the remote job. Manual SQL golden-verification skill use guided the independently labeled CSV and native cases. A strict truncated-BOM control exposed a decoder edge case and verified its correction. [T010-C evidence](t010-c-csv.md).
+
+T010-D used Git and GitHub CLI to ship the approved T010-C checkpoint and verify its remote job. Manual SQL golden-verification skill use guided hand-labelled bags, independent DuckDB references and five fault-injected diagnostic queries. SQLGlot scope discovery and production snapshot primitives supported the isolated planner experiment. [T010-D evidence](t010-d-planner.md).
