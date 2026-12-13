@@ -41,3 +41,7 @@ The owner supplied these results from earlier environment checks. Installed vers
 Render tier and zero-spend eligibility, resource fit and target-host verification remain open. Docker stays optional for the first preview candidate.
 
 T011-F addressed all four independent static review findings. All 431 local regressions passed. T011-R2 independently approved. Checkpoint pushed after explicit owner authorization. [Remediation evidence](evidence/t011-static-xray.md#t011-f-targeted-remediation)
+
+T012-A implemented the shared frontend during Build. The loopback application serves five routes, three existing Static X-Ray fixture exports, and the Data Debugger workspace with explicit unavailable controls. The frontend adapters consume the frozen report formats. [Level 2 frontend evidence](evidence/t012-a-frontend.md) · [Local startup](README.md#run-the-web-foundation-locally)
+
+T012-A-C records owner approval of all five screenshots and the deferred visual backlog. The final local frontend run used the explicit `TRACESQL_TEST_BROWSER=msedge` setting and passed all 14 tests. Local Playwright Chromium download failed on DNS resolution. CI installs and selects managed Chromium explicitly, and its run on the pushed checkpoint is the remaining closure verification. [Checkpoint closure evidence](evidence/t012-a-frontend.md#owner-approved-deferred-improvements).

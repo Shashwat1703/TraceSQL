@@ -36,3 +36,4 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T010-E-C | Final snapshot provenance correction and checkpoint | R-06 corrected and 340 local regressions passed. [Closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure). |
 | T011 | Advanced production Static SQL X-Ray | Complete. T011-R2 independently approved after T011-F. 431 verified regressions. Checkpoint closure evidence recorded. [Level 3 evidence](evidence/t011-static-xray.md). |
 | T011-F | Targeted correction of S-01 through S-04 | Locally verified, 431 regressions passed. Awaiting independent retest and owner approval. |
+| T012-A | Shared frontend foundation | Implemented. Owner approved five screenshots. Local Edge passed all 14 frontend tests. Checkpoint pushed for required GitHub Actions verification. [Level 2 evidence](evidence/t012-a-frontend.md). |

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% from "components.html" import badge, checkpoint_table, icon, notice, panel, select_button, tab_panel, tabs %}
+{% block content %}
+{% set is_static = page == 'static_xray' %}
+<div class="workspace" data-workbench>
+  <header class="workspace-header">
+    <div class="workspace-title">
+      <span class="feature-icon{% if not is_static %} feature-icon--teal{% endif %}">{{ icon('scan' if is_static else 'database', 20) }}</span>
+      <div><h1>{{ title }}</h1><p>{{ 'Databricks SQL · Static analysis' if is_static else 'Typed datasets · Logical checkpoints' }}</p></div>
+    </div>
+    <div class="workspace-actions">
+      {% if is_static %}
+      <a class="button" href="{{ url_for('examples') }}">{{ icon('layers') }} Example Library</a>
+      <form class="fixture-form" method="get" action="{{ url_for('static_xray') }}">
+        <label for="fixture">Fixture preview</label>
+        <select id="fixture" name="fixture">
+          {% if not fixture %}<option value="" selected disabled>Choose a fixture</option>{% endif %}
+          {% for slug, item in fixtures.items() %}<option value="{{ slug }}"{% if slug == fixture %} selected{% endif %}>{{ item[0] }}</option>{% endfor %}
+        </select>
+        <button class="button button-primary" type="submit">Open</button>
+        {% if fixture %}<a class="text-link" href="{{ url_for('static_xray') }}">Clear</a>{% endif %}
+      </form>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if report %}
+  <div class="report-strip">
+    <span class="kind">Fixture preview</span>{{ badge(report.raw.status) }}
+    {% for signal in report.signals %}{{ badge(signal) }}{% endfor %}
+    <span class="report-meta">Static v{{ report.raw.schema_version }} <span aria-hidden="true">·</span> Stored report</span>
+  </div>
+  {% else %}
+  <div class="report-strip">
+    {{ badge('empty' if is_static else 'unavailable') }}
+    <span>{{ 'Choose a fixture to inspect a published report. Live analysis is unavailable here.' if is_static else 'Dataset mapping, uploads and diagnostic runs are unavailable here.' }}</span>
+  </div>
+  {% endif %}
+
+  <div class="workbench-grid">
+    <aside class="workbench-stack" aria-label="Investigation structure">
+      {% call panel('structure', 'SQL Structure', 'branch') %}
+        {% if report and (report.scopes or report.raw.source_relations) %}
+          <div class="panel-content stack">
+            {% if report.scopes %}<h3>Query scopes <span class="number">{{ report.scopes | length }}</span></h3>
+            <ul class="structure-list">
+              {% for scope in report.scopes %}
+              <li>{{ select_button('scope', scope.id, scope.id) }}<small>{{ scope.kind | label }}</small></li>
+              {% endfor %}
+            </ul>{% endif %}
+            {% if report.raw.source_relations %}<h3>Source relations <span class="number">{{ report.raw.source_relations | length }}</span></h3>
+            <ul class="structure-list">
+              {% for relation in report.raw.source_relations %}<li>{{ select_button('relation', relation.id, relation.name) }}<small>{{ relation.kind | label }}</small></li>{% endfor %}
+            </ul>{% endif %}
+          </div>
+        {% else %}{{ notice('empty', 'No structure to explore', 'Scopes and sources appear when the report includes them.', 'branch') }}{% endif %}
+      {% endcall %}
+      {% if not is_static %}
+      {% call panel('datasets', 'Dataset configuration', 'database') %}
+        {{ notice('unavailable', 'Mapping unavailable', 'Dataset and key configuration controls will be available with diagnostic integration.', 'database') }}
+      {% endcall %}
+      {% endif %}
+    </aside>
+
+    <div class="workbench-stack workbench-center">
+      {% call panel('editor', 'SQL Workspace', 'console') %}
+        {% if report and report.sql_excerpt %}
+        <div class="editor-meta"><span>{{ fixtures[fixture][0] }}</span><span>Read-only report excerpt</span></div>
+        <pre class="sql-source"><code>{% for line in report.sql_excerpt.splitlines() %}<span class="sql-line"><span class="line-number" aria-hidden="true">{{ loop.index }}</span><span>{{ line }}</span></span>{% endfor %}</code></pre>
+        {% else %}
+        {% if report %}
+          {{ notice('empty', 'No SQL excerpt', 'The report contains no statement fragment.', 'console') }}
+        {% elif is_static %}
+          {{ notice('empty', 'No SQL excerpt', 'Choose a fixture to see the report’s SQL excerpt.', 'console') }}
+        {% else %}
+          {{ notice('unavailable', 'SQL input unavailable', 'SQL input will be available with diagnostic integration.', 'console') }}
+        {% endif %}
+        {% endif %}
+      {% endcall %}
+
+      <section class="panel evidence-panel" aria-label="Bottom evidence">
+        {% set items = [('dependencies','Dependencies'), ('coverage','Coverage'), ('provenance','Provenance'), ('report','Report JSON')] if is_static else [('checkpoints','Checkpoints'), ('dependencies','Dependencies'), ('coverage','Coverage'), ('provenance','Provenance')] %}
+        {{ tabs('evidence', items) }}
+        {% call tab_panel('evidence', 'dependencies', is_static) %}
+          <div class="dependency-view">
+            {% if report and report.dependencies %}
+            <div class="panel-content">
+              <h3>Dependency edges</h3>
+              <div class="table-scroll"><table aria-label="Report dependency edges"><thead><tr><th scope="col">Consumer</th><th scope="col">Relationship</th><th scope="col">Target ID</th></tr></thead>
+                <tbody>{% for edge in report.dependencies %}
+                <tr><td>{{ select_button('scope', edge.source_id, edge.source_id) }}</td><td>{{ edge.kind | label }}</td><td><code>{{ edge.target_id }}</code></td></tr>
+                {% endfor %}</tbody>
+              </table></div>
+            </div>
+            {% else %}{{ notice('empty', 'No dependency edges', 'Dependency relationships appear here when a report provides them.', 'branch') }}{% endif %}
+          </div>
+        {% endcall %}
+        {% call tab_panel('evidence', 'coverage') %}
+          {% if report %}
+          <div class="panel-content coverage-content">
+            {% if report.gaps %}
+            <h3>Reported gaps</h3>
+            <ul class="list gap-list">{% for gap in report.gaps %}<li><code>{{ gap.code }}</code>{% if gap.detail %}<p>{{ gap.detail }}</p>{% endif %}</li>{% endfor %}</ul>
+            {% endif %}
+            <div class="table-scroll"><table aria-label="Coverage by capability"><thead><tr><th scope="col">Capability</th><th scope="col">Coverage</th></tr></thead>
+              <tbody>{% for key, value in report.raw.coverage.items() %}<tr><th scope="row">{{ key | label }}</th><td>{{ badge(value) }}</td></tr>{% endfor %}</tbody>
+            </table></div>
+          </div>
+          {% else %}{{ notice('empty', 'No coverage report', 'Assessments and coded gaps appear when a report is available.') }}{% endif %}
+        {% endcall %}
+        {% call tab_panel('evidence', 'provenance') %}
+          {% if report %}<div class="panel-content provenance-content">
+            {% for section, fields in report.provenance.items() %}
+            <h3>{{ section }}</h3>
+            <dl>{% for key, value in fields.items() %}<dt>{{ key | label }}</dt><dd><code>{{ value if value is not none else 'Unavailable' }}</code></dd>{% endfor %}</dl>
+            {% endfor %}
+            <h3>Limitations</h3><ul class="list">{% for item in report.raw.limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+          </div>
+          {% else %}{{ notice('empty', 'No provenance', 'Source and report metadata appear when a report is available.') }}{% endif %}
+        {% endcall %}
+        {% if is_static %}
+        {% call tab_panel('evidence', 'report') %}
+          {% if report %}<pre class="raw-report"><code>{{ report.raw | tojson(indent=2) }}</code></pre>
+          {% else %}{{ notice('empty', 'No report JSON', 'Open a fixture preview to inspect the original report fields.', 'console') }}{% endif %}
+        {% endcall %}
+        {% else %}
+        {% call tab_panel('evidence', 'checkpoints', true) %}{{ checkpoint_table(report.checkpoints if report else ()) }}{% endcall %}
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="workbench-stack" aria-label="Findings and evidence">
+      {% call panel('findings', 'Analysis Findings' if is_static else 'Diagnostic Findings', 'scan') %}
+        {% if report and report.raw.findings %}
+        <div class="panel-content findings-list">
+          {% for finding in report.raw.findings %}
+          <article class="finding" data-evidence-class="{{ finding.evidence }}">
+            <div class="finding-meta">{{ badge(finding.evidence) }}<span>{{ finding.severity | label }} severity</span></div>
+            <h3>{{ select_button('finding', finding.id, finding.rule_id | label, finding.scope_id) }}</h3>
+            <p>{{ finding.consequence }}</p>
+            <code class="fragment">{{ finding.fragment.sql }}</code>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        {{ notice('rejected' if report and report.raw.status == 'rejected' else 'empty', 'No findings reported', 'The rejected input has no findings. See Coverage for the rejection code.' if report and report.raw.status == 'rejected' else 'Findings appear here when the report includes them.', 'scan') }}
+        {% endif %}
+      {% endcall %}
+      {% call panel('selected', 'Selected Evidence', 'layers') %}
+        <div aria-live="polite" class="selected-announcement"><span class="sr-only" data-selection-announcement></span></div>
+        <div data-selection-empty>{{ notice('empty', 'Nothing selected', 'Select a scope, source or finding to inspect its reported evidence.') }}</div>
+        {% if report %}
+        {% for finding in report.raw.findings %}
+        <article class="panel-content selection-detail" hidden data-detail-kind="finding" data-detail-id="{{ finding.id }}">
+          <h3>{{ finding.rule_id | label }}</h3>
+          <dl><dt>Scope</dt><dd><code>{{ finding.scope_id }}</code></dd><dt>Confidence</dt><dd>{{ finding.confidence | label }}</dd>
+          <dt>Clause</dt><dd>{{ finding.fragment.clause or 'Unavailable' }}</dd><dt>Fragment precision</dt><dd>{{ finding.fragment.precision | label }}</dd></dl>
+          <h4>Verification</h4><p>{{ finding.verification }}</p>
+          {% for heading, values in [('Assumptions', finding.assumptions), ('Limitations', finding.limitations)] %}
+          {% if values %}<h4>{{ heading }}</h4><ul class="list">{% for item in values %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+          {% endfor %}
+        </article>
+        {% endfor %}
+        {% for scope in report.scopes %}
+        <article class="panel-content selection-detail" hidden data-detail-kind="scope" data-detail-id="{{ scope.id }}">
+          <h3>{{ scope.id }}</h3><p>{{ scope.kind | label }}</p>
+          {% if scope.parent_id %}<p>Parent <code>{{ scope.parent_id }}</code></p>{% endif %}
+          {% if scope.fragment %}<code class="fragment">{{ scope.fragment.sql }}</code>{% endif %}
+          {% if scope.rule_states %}<h4>Rule states</h4><dl>{% for key, value in scope.rule_states.items() %}<dt>{{ key | label }}</dt><dd>{{ value | label }}</dd>{% endfor %}</dl>{% endif %}
+          {% if scope.gaps %}<h4>Scope gaps</h4><ul class="list">{% for gap in scope.gaps %}<li><code>{{ gap.code }}</code></li>{% endfor %}</ul>{% endif %}
+        </article>
+        {% endfor %}
+        {% for relation in report.raw.source_relations %}
+        <article class="panel-content selection-detail" hidden data-detail-kind="relation" data-detail-id="{{ relation.id }}">
+          <h3>{{ relation.name }}</h3><p>{{ relation.kind | label }}</p><code>{{ relation.id }}</code>
+        </article>
+        {% endfor %}
+        {% endif %}
+      {% endcall %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

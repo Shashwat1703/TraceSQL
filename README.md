@@ -8,6 +8,21 @@ Understand and Plan are complete. The first Build task delivered a local Python 
 
 The public target pairs bounded Static SQL X-Ray with live diagnosis of approved synthetic scenarios. The local Python adapter accepts typed CSV and supported native DuckDB queries. Parquet remains conditional. Public uploads and arbitrary execution are disabled in the approved public profile.
 
+## Run the web foundation locally
+
+Use Python 3.13 in an active project virtual environment.
+
+```console
+python -m pip install -e ".[web]"
+tracesql-web --port 8000
+```
+
+Open [the local workbench](http://127.0.0.1:8000). The launcher binds to loopback. Use the Example Library to open the published Static X-Ray fixture reports. The Data Debugger currently shows the shared workspace and its unavailable dataset and diagnostic controls.
+
+Run the frontend suite in an installed Microsoft Edge browser with Playwright by setting `TRACESQL_TEST_BROWSER=msedge` in the process environment. GitHub Actions selects Playwright-managed Chromium with `TRACESQL_TEST_BROWSER=chromium` and provisions it using `python -m playwright install chromium`.
+
+Set `TRACESQL_WEB_MODE=public-demo` in the process environment before startup to verify the public-demo indicator and fixture-only configuration. The local launcher also binds this configuration to loopback.
+
 ## Run Static SQL X-Ray
 
 Use Python 3.13 in an active virtual environment.
@@ -111,3 +126,5 @@ python -m pytest -q tests/production
 ```
 
 The static runtime uses SQLGlot. The native and development extras use the same DuckDB pin. See the [T010-A evidence](evidence/t010-a-build.md) for the static report contract and verification.
+
+Install `.[dev,web,browser]` for the frontend tests. Use a locally installed browser with `TRACESQL_BROWSER_CHANNEL`, or install Playwright Chromium in an ignored project directory. Run `python -m pytest -q tests/frontend`. [Repository UI verification skill](.agents/skills/ui-verification/SKILL.md) · [T012-A evidence](evidence/t012-a-frontend.md)

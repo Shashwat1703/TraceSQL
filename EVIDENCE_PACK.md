@@ -30,6 +30,8 @@ T010-E-C resolved the independent retest condition by preserving the snapshot di
 
 T011 extended the production static engine with enterprise template handling, per-scope rule outcomes, declared grain, source navigation and resource budgets. The synthetic parcel report matched its hand-labelled graph and findings. T011-R2 independently approved all four targeted corrections. All 431 production and feasibility regressions passed. [Level 3 static implementation and verification](evidence/t011-static-xray.md).
 
+T012-A implemented the loopback frontend foundation and verified the shared routes and fixture-report interactions in Playwright. [Level 2 frontend implementation and browser evidence](evidence/t012-a-frontend.md).
+
 ### Test
 
 Pending.

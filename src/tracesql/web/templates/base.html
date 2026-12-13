@@ -1,0 +1,31 @@
+{% from "components.html" import brand, icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · TraceSQL</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('assets', path='brand/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('assets', path='app.css') }}">
+  <script type="module" src="{{ url_for('assets', path='app.js') }}"></script>
+</head>
+<body class="page-{{ page }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell">
+      {{ brand(url_for('landing'), url_for('assets', path='brand/logo-mark.svg')) }}
+      <nav aria-label="Main navigation">
+        {% for route, name in navigation %}
+        <a href="{{ url_for(route) }}"{% if page == route %} aria-current="page"{% endif %}>{{ name }}</a>
+        {% endfor %}
+      </nav>
+      <div class="shell-meta">
+        <span class="mode" data-mode="{{ mode }}"><span aria-hidden="true"></span>{{ 'Local mode' if mode == 'local' else 'Public demo mode' }}</span>
+        <a class="github" href="{{ github }}">GitHub {{ icon('external', 13) }}</a>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><span>TraceSQL <span aria-hidden="true">·</span> SQL investigation workbench</span><a href="{{ url_for('documentation') }}">Scope and report contracts {{ icon('arrow', 13) }}</a></footer>
+</body>
+</html>

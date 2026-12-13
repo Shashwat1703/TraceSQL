@@ -44,3 +44,5 @@ T010-E used Git and GitHub CLI for the approved T010-D checkpoint and exact remo
 T010-E-F used the separately supplied adversarial ledger, manual SQL golden-verification, targeted reproductions, SQLGlot AST inspection, Python fault injection and installed-wheel smoke. The local findings confirmed four defects and one key-attribution verification weakness, then verified their corrections. [Remediation evidence](t010-e-f-remediation.md).
 
 T010-E-C applied SQL golden-verification to the conditional retest finding and checked snapshot provenance in capped v1.3 reports. Git, pytest and installed-wheel CLI checks verified the checkpoint candidate. [Closure evidence](t010-e-f-remediation.md#t010-e-c-checkpoint-closure).
+
+T012-A used local reference-image inspection, project-local Playwright with Edge, installed-package checks and manual application of the new repository UI verification skill. [Browser captures and verification](t012-a-frontend.md).

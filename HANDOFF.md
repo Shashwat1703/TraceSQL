@@ -19,6 +19,8 @@ T010-C and T010-D passed GitHub Actions on their approved commits. T010-E added 
 
 T011-R2 independently approved and the checkpoint is closed. Both SQL engines are feature-frozen except necessary integration, correctness and security fixes. Public worker containment remains an outstanding shipping gate. Run `tracesql analyze examples/static/parcel_scorecard.sql --json` to inspect the 232-line synthetic demonstration. Exit 3 preserves the incomplete statement and seven supported findings. Use the [static workbench contract and example JSON](docs/guides/static-xray.md) for frontend integration and the [implementation evidence](evidence/t011-static-xray.md) for verification.
 
+T012-A has owner visual approval. The loopback frontend provides the shared workbench shell, published Static X-Ray fixture previews and a read-only Data Debugger workspace. The Edge browser suite passes locally. T012-A-C awaits the pushed commit's required GitHub Actions run using managed Chromium. See the [local startup and browser selection instructions](README.md#run-the-web-foundation-locally), [checkpoint evidence and deferred improvements](evidence/t012-a-frontend.md) and [UI verification skill](.agents/skills/ui-verification/SKILL.md).
+
 Target B with C and D fallbacks. Render Free is the first preview candidate at zero spend. Verify the account tier, resource fit and security gates ahead of separate deployment approval. Public arbitrary SQL execution and uploads remain disabled. Experiment 3 is deferred and needs separate owner authorization. [Closeout evidence](evidence/t009-e-plan-closure.md)
 
 ## Evidence policy
