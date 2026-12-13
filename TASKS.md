@@ -30,4 +30,7 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T010-A | Production foundation and static vertical slice | Owner-approved and pushed. Remote CI passed after a checkout-only fix. [Checkpoint evidence](evidence/t010-b-native.md#t010-a-checkpoint). |
 | T010-B | Bounded native baseline and checkpoint adapter | Owner-approved and pushed. Remote CI and CLI smoke passed. [Checkpoint evidence](evidence/t010-c-csv.md#t010-b-checkpoint). |
 | T010-C | Typed CSV adapter for the native snapshot | Owner-approved and pushed as `9a447d6`. Local regression and remote CI passed. [Checkpoint evidence](evidence/t010-d-planner.md#t010-c-checkpoint). |
-| T010-D | Deterministic planner feasibility for CTEs, multiple JOINs and declared grain | Mandatory experiments passed for the bounded native profile. 46 focused tests passed. Working-tree result awaits owner review. [Level 3 evidence](evidence/t010-d-planner.md). |
+| T010-D | Deterministic planner feasibility for CTEs, multiple JOINs and declared grain | Owner-approved and pushed as `0283fde`. Local regression and remote CI passed. [Checkpoint evidence](evidence/t010-e-generalized.md#t010-d-checkpoint). |
+| T010-E | Production generalized diagnostics for typed snapshots and CSV | Implementation, review and remediation complete for the trusted-local profile. [Closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure). |
+| T010-E-F | Targeted corrections from independent generalized engine review | R-01 through R-05 confirmed by independent retest. |
+| T010-E-C | Final snapshot provenance correction and checkpoint | R-06 corrected and 340 local regressions passed. [Closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure). |

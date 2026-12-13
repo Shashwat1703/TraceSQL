@@ -1,0 +1,33 @@
+{
+  "snapshot_id": "synthetic-sales",
+  "population": "Synthetic transaction and mapping CSV fixtures",
+  "completeness": "complete",
+  "sources": [
+    {
+      "relation": "transactions",
+      "path": "../../tests/feasibility/fixtures/typed/transactions.csv",
+      "null_marker": "__NULL__",
+      "columns": [
+        {"name": "tx_id", "type": "VARCHAR"},
+        {"name": "tx_date", "type": "DATE"},
+        {"name": "product", "type": "VARCHAR"},
+        {"name": "customer_id", "type": "VARCHAR"},
+        {"name": "amount", "type": "DECIMAL(12,2)"}
+      ]
+    },
+    {
+      "relation": "mappings",
+      "path": "../../tests/feasibility/fixtures/typed/mappings.csv",
+      "null_marker": "__NULL__",
+      "columns": [
+        {"name": "customer_id", "type": "VARCHAR"},
+        {"name": "territory", "type": "VARCHAR"}
+      ]
+    }
+  ],
+  "business_key": {"relation": "transactions", "column": "tx_id"},
+  "grain": {
+    "columns": ["tx_date", "product", "territory"],
+    "null_policy": "reject"
+  }
+}

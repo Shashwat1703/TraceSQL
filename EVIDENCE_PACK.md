@@ -22,6 +22,12 @@ T010-C verified bounded typed CSV, logical snapshot identity, native reconciliat
 
 T010-D verified dependency-pruned CTE and JOIN queries, declared output grain and exact DECIMAL contributions on synthetic DuckDB populations. The six-CTE query passed after renaming its inputs and scopes. The owner-approved T010-C commit passed GitHub Actions. [Level 3 planner and T010-C CI evidence](evidence/t010-d-planner.md).
 
+T010-E promoted trusted-local generalized diagnostics with a v1.3 report and runnable typed CSV CLI. Independent checks verified logical checkpoint bags, baseline stability, exact contributions, grain and resource outcomes. The owner-approved T010-D commit passed GitHub Actions. [Level 3 production and T010-D CI evidence](evidence/t010-e-generalized.md).
+
+T010-E-F reproduced and corrected four defects and one defensive verification weakness from the separate adversarial review. The corrected working tree awaits independent retest. [Level 3 remediation evidence](evidence/t010-e-f-remediation.md).
+
+T010-E-C resolved the independent retest condition by preserving the snapshot digest within the report byte cap. All 340 local regressions passed. [Checkpoint closure evidence](evidence/t010-e-f-remediation.md#t010-e-c-checkpoint-closure).
+
 ### Test
 
 Pending.

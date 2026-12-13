@@ -1,4 +1,4 @@
-"""Command line adapter for the shared static report."""
+"""Command line adapters for the shared TraceSQL reports."""
 
 import argparse
 import sys
@@ -41,7 +41,22 @@ def main(argv: list[str] | None = None) -> int:
     command = subcommands.add_parser("analyze", help="Analyze a UTF-8 SQL file")
     command.add_argument("file", type=Path)
     command.add_argument("--json", action="store_true", help="Emit the versioned JSON report")
+    command = subcommands.add_parser("diagnose", help="Diagnose trusted local CSV data and emit JSON")
+    command.add_argument("file", type=Path, help="DuckDB SQL file")
+    command.add_argument("--manifest", type=Path, required=True, help="JSON file mapping CSV sources")
     args = parser.parse_args(argv)
+
+    if args.command == "diagnose":
+        try:
+            from .diagnose_cli import diagnose
+        except ModuleNotFoundError as error:
+            if error.name != "duckdb":
+                raise
+            print("Install TraceSQL with the native extra to run diagnose.", file=sys.stderr)
+            return 1
+        report = diagnose(args.file, args.manifest)
+        sys.stdout.buffer.write(report.to_json().encode("utf-8"))
+        return EXIT_CODES[report.status]
 
     try:
         sql = args.file.read_bytes().decode("utf-8")

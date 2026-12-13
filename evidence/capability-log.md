@@ -38,3 +38,9 @@ T010-B used scoped Git and GitHub CLI operations to verify the approved checkpoi
 T010-C used scoped Git and GitHub CLI to checkpoint the approved T010-B changes and inspect the remote job. Manual SQL golden-verification skill use guided the independently labeled CSV and native cases. A strict truncated-BOM control exposed a decoder edge case and verified its correction. [T010-C evidence](t010-c-csv.md).
 
 T010-D used Git and GitHub CLI to ship the approved T010-C checkpoint and verify its remote job. Manual SQL golden-verification skill use guided hand-labelled bags, independent DuckDB references and five fault-injected diagnostic queries. SQLGlot scope discovery and production snapshot primitives supported the isolated planner experiment. [T010-D evidence](t010-d-planner.md).
+
+T010-E used Git and GitHub CLI for the approved T010-D checkpoint and exact remote verification. Manual SQL golden-verification skill use guided production baseline and sibling comparisons, mutation controls and typed CSV and identifier checks. DuckDB runtime probes checked engine settings, and packaging smoke exercised the installed CLI. [T010-E evidence](t010-e-generalized.md).
+
+T010-E-F used the separately supplied adversarial ledger, manual SQL golden-verification, targeted reproductions, SQLGlot AST inspection, Python fault injection and installed-wheel smoke. The local findings confirmed four defects and one key-attribution verification weakness, then verified their corrections. [Remediation evidence](t010-e-f-remediation.md).
+
+T010-E-C applied SQL golden-verification to the conditional retest finding and checked snapshot provenance in capped v1.3 reports. Git, pytest and installed-wheel CLI checks verified the checkpoint candidate. [Closure evidence](t010-e-f-remediation.md#t010-e-c-checkpoint-closure).

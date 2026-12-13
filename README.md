@@ -93,6 +93,14 @@ Declare a relation name, ordered schema and nonempty NULL marker for each file. 
 
 An integrated v1.2 report includes acceptance or structured errors, file hashes, the logical typed snapshot hash, population declarations and the native outcome. Native execution starts only after all files pass. Reports may contain supplied SQL and baseline values. Keep reports private when using private inputs. [CSV integration evidence and limitations](evidence/t010-c-csv.md).
 
+### Diagnose CTEs and multiple JOINs
+
+```console
+tracesql diagnose examples/generalized/sales.sql --manifest examples/generalized/sales.json
+```
+
+The trusted-local generalized adapter verifies top-level nonrecursive CTE outputs, logical INNER and LEFT equijoin prefixes, supported WHERE, exact DECIMAL SUM and optional declared output grain. It emits a v1.3 JSON report. The original native adapter continues to support reference-backed numerical reconciliation. [CSV manifest, Python interface and report contract](docs/guides/generalized-diagnostics.md).
+
 ## Develop and verify
 
 ```console

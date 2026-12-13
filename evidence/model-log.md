@@ -1,5 +1,7 @@
 # Model and reasoning-effort log
 
+For T010-E-R, the owner reports selecting GPT-6.2 Astra with High reasoning for an independent adversarial review in a separate conversation. The review found four defects and demonstrated one key-attribution verification blind spot despite the existing suite passing. T010-E-F read the review ledger, reproduced the findings and verified targeted corrections. This records the value of a separate adversarial review for this task. It provides no comparative evidence of general model superiority. Implementation model and reasoning settings for the remediation were not independently confirmed. [Remediation evidence](t010-e-f-remediation.md)
+
 | Tasks | Owner-confirmed actual model | Owner-confirmed actual reasoning | Reason |
 | --- | --- | --- | --- |
 | T001 through T004-B | GPT-6 Luna | Low | Routine environment checks and Git operations had a narrow, well-defined scope. |
