@@ -17,11 +17,12 @@
       <button class="button" type="button" data-open="layout">Layout &amp; Panels <span data-hidden-count hidden></span></button>
       <label class="sr-only" for="live-example">SQL example</label>
       <select id="live-example">
-        <option value="" disabled selected>Load example…</option>
-        <option value="{{ url_for('static_example', slug='simple').path }}">Sales by territory</option>
-        <option value="{{ url_for('static_example', slug='parcel-scorecard').path }}">Parcel scorecard</option>
+        <option value="" disabled{% if not example %} selected{% endif %}>Load example…</option>
+        {% for slug, item in live_examples.items() %}
+        <option value="{{ url_for('static_example', slug=slug).path }}"{% if slug == example %} selected{% endif %}>{{ item[0] }}</option>
+        {% endfor %}
       </select>
-      <a class="button" href="{{ url_for('examples') }}">Stored previews</a>
+      <a class="button" href="{{ url_for('examples') }}#static-reports">Stored previews</a>
       <button class="button" type="button" data-export disabled>Export JSON</button>
       <button class="button button-primary" type="button" data-analyze disabled>Analyze SQL</button>
     </div>
