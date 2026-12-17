@@ -95,3 +95,7 @@ Level 3 — Showcase. Read the approved references, report contracts and Static 
 ## T013-B — Data Debugger result visualizations, 18 December 2026
 
 Level 3 — Showcase. Implemented the approved CTE explorer and native comparator views using the existing v1.1, v1.2 and v1.3 reports. Captured three viewport sizes and checked omitted evidence, grain violations, report parity, keyboard navigation, stale results and Clear Workspace. Owner review and remote CI remain pending. [Result evidence](t013-b-debugger-results.md)
+
+## T013-C — Data Debugger development checkpoint, 18 December 2026
+
+The owner authorized the checkpoint with acceptance deferred. Commit `a98ad9f` was pushed to `main` and [GitHub Actions](https://github.com/Shashwat1703/TraceSQL/actions/runs/50146257763) passed. Existing local regression results were reused. [Checkpoint and remaining limitations](t013-checkpoint.md)
