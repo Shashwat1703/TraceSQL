@@ -39,7 +39,7 @@ include-package-data = false
 "tracesql.web.debugger_fixtures" = "examples/debugger"
 
 [tool.setuptools.package-data]
-"tracesql.web" = ["templates/*.html", "static/*.css", "static/*.js", "static/brand/*.svg", "static/fonts/*", "static/vendor/*"]
+"tracesql.web" = ["templates/*.html", "static/*.css", "static/*.js", "static/brand/*.svg", "static/fonts/*", "static/previews/*.png", "static/vendor/*"]
 "tracesql.web.fixtures" = ["*.json"]
 "tracesql.web.examples" = ["parcel_scorecard.sql"]
 "tracesql.web.debugger_fixtures" = ["*.sql", "*.csv", "*.json"]

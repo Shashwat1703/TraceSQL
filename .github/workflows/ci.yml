@@ -40,7 +40,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force $env:TRACESQL_UI_SCREENSHOTS | Out-Null
           python -m playwright install chromium
-          python -m pytest -q -s tests/frontend/test_browser.py tests/frontend/test_static_live.py tests/frontend/test_owner_acceptance.py tests/frontend/test_syntax_ui.py tests/frontend/test_debugger_browser.py tests/frontend/test_debugger_results.py tests/frontend/test_feedback.py
+          python -m pytest -q -s tests/frontend/test_browser.py tests/frontend/test_static_live.py tests/frontend/test_owner_acceptance.py tests/frontend/test_syntax_ui.py tests/frontend/test_debugger_browser.py tests/frontend/test_debugger_results.py tests/frontend/test_landing_library.py tests/frontend/test_feedback.py
       - name: Run feasibility regressions
         run: python -m pytest -q tests/feasibility
       - name: Run production tests

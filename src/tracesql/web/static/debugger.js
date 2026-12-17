@@ -546,4 +546,5 @@ datasets.clear();
 drawGraph();
 drawEdges();
 renderState();
+examplePicker.disabled = false;
 if (root.dataset.example) loadExample(root.dataset.example);

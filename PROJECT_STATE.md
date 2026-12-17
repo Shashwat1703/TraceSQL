@@ -70,3 +70,5 @@ T013-B adds a Data Debugger result explorer for the existing report versions, wi
 T013-A and T013-B are closed as a development checkpoint under T013-C. Owner acceptance is deferred. Existing bounded execution, parser coverage and public containment limitations remain open. [Checkpoint and verification](evidence/t013-checkpoint.md)
 
 T014-B adds opt-in private feedback collection through the shared header, with retention and an owner export CLI. This is a local development checkpoint on `codex/t014-b-feedback`. Owner acceptance and hosting review remain pending. [Lifecycle evidence and screenshots](evidence/t014-b-feedback.md)
+
+T014-A and T014-B are open in separate GitHub PRs. The local combined candidate preserves both implementations and waits for sequential review and CI before merging. [Integration evidence](evidence/t014-integration.md)
