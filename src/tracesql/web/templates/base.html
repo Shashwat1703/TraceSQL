@@ -7,7 +7,9 @@
   <title>{{ title }} · TraceSQL</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('assets', path='brand/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('assets', path='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('assets', path='feedback.css') }}">
   <script type="module" src="{{ url_for('assets', path='app.js') }}"></script>
+  <script type="module" src="{{ url_for('assets', path='feedback.js') }}"></script>
   {% block head %}{% endblock %}
 </head>
 <body class="page-{{ page }}">
@@ -23,10 +25,12 @@
       <div class="shell-meta">
         <span class="mode" data-mode="{{ mode }}"><span aria-hidden="true"></span>{{ 'Local mode' if mode == 'local' else 'Public demo mode' }}</span>
         <a class="github" href="{{ github }}">GitHub {{ icon('external', 13) }}</a>
+        <button class="button feedback-trigger" type="button" aria-haspopup="dialog" aria-controls="feedback-dialog" data-feedback-open>Share Feedback</button>
       </div>
     </div>
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="site-footer"><span>TraceSQL <span aria-hidden="true">·</span> SQL investigation workbench</span><a href="{{ url_for('documentation') }}">Scope and report contracts {{ icon('arrow', 13) }}</a></footer>
+  {% include "feedback.html" %}
 </body>
 </html>

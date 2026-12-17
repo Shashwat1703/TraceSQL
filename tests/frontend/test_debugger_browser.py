@@ -332,3 +332,22 @@ def test_raw_duckdb_syntax_navigation_and_public_demo(browser, servers):
         assert editor.evaluate("node => node.contentEditable") == "false"
         assert context.request.post(base + PATH + "run", data={}).status == 404
         capture(page, "public-stored-report-1366x768.png")
+
+
+def test_debugger_picker_waits_for_module_initialization(browser, servers):
+    with browser.new_context() as context:
+        page = context.new_page()
+        pending_module = []
+        page.route("**/debugger.js", lambda route: pending_module.append(route))
+        with page.expect_request("**/debugger.js"):
+            page.goto(servers["local"] + "/data-debugger", wait_until="commit")
+        picker = page.get_by_label("Diagnostic example")
+        expect(picker).to_be_disabled()
+        assert len(pending_module) == 1
+        pending_module[0].continue_()
+        expect(picker).to_be_enabled()
+        with page.expect_response("**/data-debugger/examples/native") as response:
+            picker.select_option("native")
+        assert response.value.ok
+        expect(picker).to_have_value("")
+        expect(page.locator("[data-mapping-count]")).to_have_text("2 / 2 sources mapped")

@@ -120,6 +120,10 @@ tracesql diagnose examples/generalized/sales.sql --manifest examples/generalized
 
 The trusted-local generalized adapter verifies top-level nonrecursive CTE outputs, logical INNER and LEFT equijoin prefixes, supported WHERE, exact DECIMAL SUM and optional declared output grain. It emits a v1.3 JSON report. The original native adapter continues to support reference-backed numerical reconciliation. [CSV manifest, Python interface and report contract](docs/guides/generalized-diagnostics.md).
 
+## Feedback storage
+
+The shared header offers **Share Feedback**. Submissions require a configured private storage directory. [Storage, retention and owner export setup](docs/guides/feedback.md).
+
 ## Develop and verify
 
 ```console

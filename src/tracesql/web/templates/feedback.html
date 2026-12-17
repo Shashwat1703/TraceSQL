@@ -1,0 +1,42 @@
+<dialog class="feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title" aria-describedby="feedback-privacy">
+  <div class="feedback-heading">
+    <h2 id="feedback-title">Share Feedback</h2>
+    <button type="button" class="button" data-feedback-close autofocus>Close</button>
+  </div>
+  <p id="feedback-privacy">The TraceSQL owner can read your submission. It includes your entries, this page’s name, the TraceSQL version, and the submission time. Keep SQL, datasets, business keys, and diagnostic details out of your comments.</p>
+  <form method="dialog" data-page="{{ page }}" data-endpoint="{{ url_for('submit_feedback').path }}">
+    <fieldset class="feedback-rating">
+      <legend>Rating <span>(optional)</span></legend>
+      <div class="feedback-stars">
+        {% for number in range(1, 6) %}
+        <input class="sr-only" type="radio" name="rating" id="feedback-star-{{ number }}" value="{{ number }}">
+        <label for="feedback-star-{{ number }}"><span aria-hidden="true">★</span><span class="sr-only">{{ number }} {{ 'star' if number == 1 else 'stars' }}</span></label>
+        {% endfor %}
+        <button type="button" class="button" data-feedback-clear>Clear rating</button>
+      </div>
+    </fieldset>
+    <label for="feedback-category">Category</label>
+    <select id="feedback-category" name="category" required>
+      <option value="">Choose a category</option>
+      {% for category in feedback_categories %}
+      <option>{{ category }}</option>
+      {% endfor %}
+    </select>
+    <label for="feedback-comments">Comments</label>
+    <textarea class="field" id="feedback-comments" name="comments" required rows="4"
+              maxlength="{{ feedback_comment_limit }}" aria-describedby="feedback-comment-limit"></textarea>
+    <small id="feedback-comment-limit">Up to {{ feedback_comment_limit }} characters.</small>
+    <label for="feedback-email">Email <span>(optional)</span></label>
+    <input class="field" type="email" id="feedback-email" name="email" maxlength="{{ feedback_email_limit }}"
+           autocomplete="email" aria-describedby="feedback-email-note">
+    <small id="feedback-email-note">Leave an email if you’re open to a follow-up.</small>
+    <div class="feedback-actions">
+      <button type="submit" class="button button-primary">Send feedback</button>
+    </div>
+  </form>
+  <p class="feedback-status" data-feedback-status role="status"></p>
+  <p class="feedback-status" data-feedback-error role="alert"></p>
+  <div class="feedback-actions" data-feedback-success hidden>
+    <button type="button" class="button button-primary" data-feedback-close>Done</button>
+  </div>
+</dialog>
