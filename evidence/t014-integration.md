@@ -36,3 +36,7 @@ GitHub reported PR #1 as `CLEAN` and `MERGEABLE`, the `verify` check as `SUCCESS
 For future solo-project merges, record an independent Codex review against the exact base and head SHAs. Attach the findings, disposition and test evidence to the PR. Require a successful CI run on the reviewed merge candidate and repeat review and verification for subsequent code changes. Have the owner explicitly authorize the exact reviewed head for merge once the applicable approval policy recognizes that evidence. A review record and CI result are procedural gates under the observed repository settings. This proposal makes no changes to settings and creates no GitHub approval.
 
 T014-A still needs a completed eligible GitHub review for the current Codex merge gate. After T014-A lands, refresh the T014-B candidate against the resulting main, review its final diff and wait for passing CI before merging it. Owner acceptance remains pending.
+
+## Update after PR #1
+
+The owner merged PR #1 as `519aa1f`. The PR #2 branch now includes that main commit and retains the independently reviewed `5336f76` candidate in its ancestry. The merge completed without conflicts. The PR diff retains feedback, the debugger initialization fix and its regression test. The combined CI run for this updated head is recorded on PR #2.
