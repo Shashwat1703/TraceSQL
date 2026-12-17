@@ -15,6 +15,7 @@ from fastapi.templating import Jinja2Templates
 from .reports import adapt_report, label, state
 from .static_api import analyze_request
 from .debugger_examples import DIRECTORY as DEBUGGER_FIXTURES, EXAMPLES as DEBUGGER_EXAMPLES, read_example
+from .library import DEBUGGER_LESSONS, LIVE_STATIC, STORED_STATIC
 
 HERE = Path(__file__).resolve().parent
 GITHUB = "https://github.com/Shashwat1703/TraceSQL"
@@ -85,17 +86,18 @@ def create_app(mode=None):
 
     @app.get("/")
     async def landing(request: Request):
-        return render(request, "landing.html", "landing", "SQL investigation workbench",
-                      sample=read_fixture("completed"))
+        return render(request, "landing.html", "landing", "SQL investigation workbench")
 
     @app.get("/static-xray")
-    async def static_xray(request: Request, fixture: str | None = None):
+    async def static_xray(request: Request, fixture: str | None = None, example: str | None = None):
         if fixture is not None and fixture not in FIXTURES:
             raise HTTPException(404, "Unknown fixture preview")
+        if example is not None and (mode != "local" or example not in LIVE_STATIC or fixture is not None):
+            raise HTTPException(404, "Live SQL example unavailable")
         if mode == "local" and fixture is None:
             request.state.editor_nonce = token_urlsafe(24)
             return render(request, "static_live.html", "static_xray", "SQL Static Analysis",
-                          editor_nonce=request.state.editor_nonce)
+                          editor_nonce=request.state.editor_nonce, live_examples=LIVE_STATIC, example=example)
         return render(request, "workbench.html", "static_xray", "SQL Static Analysis",
                       fixture=fixture, report=read_fixture(fixture) if fixture else None)
 
@@ -153,7 +155,8 @@ def create_app(mode=None):
     @app.get("/examples")
     async def examples(request: Request):
         return render(request, "examples.html", "examples", "Example Library",
-                      reports={slug: read_fixture(slug) for slug in FIXTURES}, debugger_examples=DEBUGGER_EXAMPLES)
+                      reports={slug: read_fixture(slug) for slug in FIXTURES}, debugger_examples=DEBUGGER_EXAMPLES,
+                      live_examples=LIVE_STATIC, stored_lessons=STORED_STATIC, debugger_lessons=DEBUGGER_LESSONS)
 
     @app.get("/documentation")
     async def documentation(request: Request):

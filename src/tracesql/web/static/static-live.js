@@ -111,7 +111,7 @@ function edited() {
   if (selection.current) renderSelection(false);
 }
 
-example.addEventListener("change", async () => {
+async function loadExample({ focusEditor = false } = {}) {
   if (!example.value) return;
   const order = ++exampleRequest;
   const started = requests.value;
@@ -124,7 +124,7 @@ example.addEventListener("change", async () => {
     setSource(text);
     grain.value = "";
     edited();
-    editor.focus();
+    if (focusEditor) editor.focus();
   } catch {
     if (order !== exampleRequest || requests.value !== started) return;
     lastError = { status: "failed", message: "The registered example could not be loaded." };
@@ -132,7 +132,8 @@ example.addEventListener("change", async () => {
   } finally {
     if (order === exampleRequest) example.value = "";
   }
-});
+}
+example.addEventListener("change", () => loadExample({ focusEditor: true }));
 grain.addEventListener("input", () => {
   editor.dispatch({ selection: { anchor: editor.state.selection.main.head }, effects: setSqlDiagnostics.of([]) });
   edited();
@@ -490,3 +491,4 @@ function clearWorkspace() {
 
 graph.render([], []);
 renderState();
+loadExample();

@@ -32,7 +32,8 @@ def servers():
     try:
         for mode in ("local", "public-demo"):
             listener = socket.socket()
-            listener.bind(("127.0.0.1", 0))
+            requested_port = int(os.environ.get("TRACESQL_TEST_LOCAL_PORT", "0")) if mode == "local" else 0
+            listener.bind(("127.0.0.1", requested_port))
             port = listener.getsockname()[1]
             server = uvicorn.Server(uvicorn.Config(create_app(mode), log_level="warning", lifespan="off"))
             thread = Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)

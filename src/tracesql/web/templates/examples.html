@@ -1,29 +1,72 @@
 {% extends "base.html" %}
 {% from "components.html" import badge, icon %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('assets', path='library.css') }}">
+{% endblock %}
 {% block content %}
+{% set local = mode == 'local' %}
 <div class="content interior">
-  <header class="page-heading"><div class="eyebrow">{{ icon('layers', 15) }} Fixture library</div><h1>Example Library</h1>
-    <p>Explore synthetic SQL investigations in SQL Static Analysis and Data Debugger.</p></header>
-  <div class="example-grid">
-    {% for slug, item in fixtures.items() %}
-    {% set report = reports[slug] %}
-    <article class="example-card panel">
-      <div class="example-content"><div class="example-top">{{ badge(report.raw.status) }}<span class="kind">SQL Static Analysis</span></div>
-        <h2>{{ item[0] }}</h2><p>{{ item[1] }}</p>
-        {% if report.sql_excerpt %}<pre><code>{{ report.sql_excerpt }}</code></pre>{% else %}<div class="example-gap"><code>{{ report.gaps[0].code }}</code></div>{% endif %}
-        <a class="button" href="{{ url_for('static_xray').include_query_params(fixture=slug) }}">Open fixture preview {{ icon('arrow') }}</a>
-      </div>
-    </article>
-    {% endfor %}
-    {% for slug, item in debugger_examples.items() %}
-    <article class="example-card panel">
-      <div class="example-content"><div class="example-top"><span class="kind">Data Debugger · {{ item[1] }}</span></div>
-        <h2>{{ item[0] }}</h2>
-        <p>{{ 'Trace how filters and JOINs change a synthetic ledger through six CTEs.' if slug == 'enterprise' else 'Investigate why a missing key and a repeated key can leave the JOIN row count unchanged.' }}</p>
-        <a class="button" href="{{ url_for('debugger').include_query_params(example=slug) }}">{{ 'Load investigation' if mode == 'local' else 'Open stored report' }} {{ icon('arrow') }}</a>
-      </div>
-    </article>
-    {% endfor %}
-  </div>
+  <header class="page-heading">
+    <h1>Example Library</h1>
+    <p>{{ 'Load a synthetic query or diagnostic investigation, or open a stored static report.' if local else 'Explore read-only synthetic reports. Live SQL analysis, CSV uploads and diagnostic runs require local mode.' }}</p>
+  </header>
+  <nav class="actions" aria-label="Example sections">
+    {% if local %}<a class="button" href="#live-static">Static SQL exercises</a>{% endif %}
+    <a class="button" href="#static-reports">Stored static reports</a>
+    <a class="button" href="#debugger-examples">Data Debugger examples</a>
+  </nav>
+  {% if local %}
+  <section class="library-section" aria-labelledby="live-static">
+    <h2 id="live-static" tabindex="-1">Static SQL exercises</h2>
+    <div class="example-grid">
+      {% for slug, item in live_examples.items() %}
+      <article class="example-card panel">
+        <div class="example-content">
+          <h3>{{ item[0] }}</h3>
+          <p>{{ item[1] }}</p>
+          <p class="example-objective"><strong>Learning objective</strong> {{ item[2] }}</p>
+          <a class="button" href="{{ url_for('static_xray').include_query_params(example=slug) }}">Load SQL<span class="sr-only"> for {{ item[0] }}</span> {{ icon('arrow') }}</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <section class="library-section" aria-labelledby="static-reports">
+    <h2 id="static-reports" tabindex="-1">Stored static reports</h2>
+    <div class="example-grid">
+      {% for slug, item in fixtures.items() %}
+      {% set report = reports[slug] %}
+      <article class="example-card panel">
+        <div class="example-content">
+          <div class="example-top">{{ badge(report.raw.status) }}</div>
+          <h3>{{ item[0] }}</h3>
+          <p>{{ item[1] }}</p>
+          <p class="example-objective"><strong>Learning objective</strong> {{ stored_lessons[slug] }}</p>
+          {% if report.sql_excerpt %}<pre><code>{{ report.sql_excerpt }}</code></pre>{% else %}<div class="example-gap"><code>{{ report.gaps[0].code }}</code></div>{% endif %}
+          <a class="button" href="{{ url_for('static_xray').include_query_params(fixture=slug) }}">Open stored report<span class="sr-only"> for {{ item[0] }}</span> {{ icon('arrow') }}</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="library-section" aria-labelledby="debugger-examples">
+    <h2 id="debugger-examples" tabindex="-1">Data Debugger examples</h2>
+    <p>{{ 'Each example loads SQL, typed CSV files and its investigation settings. Validate the configuration before running diagnostics.' if local else 'Each example opens its stored report alongside the synthetic SQL and dataset previews.' }}</p>
+    <div class="example-grid">
+      {% for slug, item in debugger_examples.items() %}
+      {% set lesson = debugger_lessons[slug] %}
+      <article class="example-card panel">
+        <div class="example-content">
+          <div class="example-top"><span class="kind">{{ item[1] }}</span></div>
+          <h3>{{ item[0] }}</h3>
+          <p>{{ lesson[0] }}</p>
+          <p class="example-objective"><strong>Learning objective</strong> {{ lesson[1] }}</p>
+          <a class="button" href="{{ url_for('debugger').include_query_params(example=slug) }}">{{ 'Load investigation' if local else 'Open stored report' }}<span class="sr-only"> for {{ item[0] }}</span> {{ icon('arrow') }}</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
 </div>
 {% endblock %}
