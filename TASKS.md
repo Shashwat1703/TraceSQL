@@ -53,3 +53,4 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T013-A | Data Debugger frontend foundation | Development checkpoint. Owner acceptance deferred. [Verification and screenshots](evidence/t013-a-debugger-frontend.md). |
 | T013-B | Data Debugger result visualizations | Development checkpoint. Owner acceptance deferred. [Result evidence and screenshots](evidence/t013-b-debugger-results.md). |
 | T013-C | Data Debugger development checkpoint | Authorized checkpoint with deferred owner acceptance. [Checkpoint record](evidence/t013-checkpoint.md). |
+| T014-B | Shared feedback modal, private storage and owner export | Local development checkpoint. Owner acceptance and hosting review pending. [Verification and screenshots](evidence/t014-b-feedback.md). |

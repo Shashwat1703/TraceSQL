@@ -14,6 +14,8 @@ from fastapi.templating import Jinja2Templates
 
 from .reports import adapt_report, label, state
 from .static_api import analyze_request
+from .feedback import CATEGORIES, COMMENT_LIMIT, EMAIL_LIMIT
+from .feedback_api import submission_endpoint
 from .debugger_examples import DIRECTORY as DEBUGGER_FIXTURES, EXAMPLES as DEBUGGER_EXAMPLES, read_example
 
 HERE = Path(__file__).resolve().parent
@@ -51,6 +53,7 @@ def create_app(mode=None):
         raise ValueError("TRACESQL_WEB_MODE must be local or public-demo")
 
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    app.post("/api/feedback", name="submit_feedback")(submission_endpoint())
     assets = HERE / "static"
     fingerprint = sha256()
     for path in sorted(assets.rglob("*")):
@@ -81,6 +84,8 @@ def create_app(mode=None):
         return templates.TemplateResponse(request, template, {
             "page": page, "title": title, "mode": mode, "navigation": NAVIGATION,
             "github": GITHUB, "fixtures": FIXTURES, **context,
+            "feedback_categories": CATEGORIES, "feedback_comment_limit": COMMENT_LIMIT,
+            "feedback_email_limit": EMAIL_LIMIT,
         })
 
     @app.get("/")
