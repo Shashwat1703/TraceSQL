@@ -32,6 +32,16 @@ T011 extended the production static engine with enterprise template handling, pe
 
 T012-A implemented the loopback frontend foundation and verified the shared routes and fixture-report interactions in Playwright. [Level 2 frontend implementation and browser evidence](evidence/t012-a-frontend.md).
 
+T012-B connected the local Static X-Ray workbench to the production static engine and verified the parcel investigation, graph, source ranges and JSON parity in Edge. [Level 3 evidence and screenshots](evidence/t012-b-static-workbench.md)
+
+T012-B-P records the owner's manual usability review and the corresponding SQL Static Analysis refinements. [Owner observations, dispositions and verification](evidence/t012-b-p-usability.md)
+
+T012-B-F records the second owner acceptance session, local frontend corrections and the three open static analyzer release blockers. [Acceptance evidence and browser captures](evidence/t012-b-f-owner-acceptance.md)
+
+T012-B-S reproduced the three P-21 failures, corrected them at the parser boundary and verified report fingerprints across all four engine report versions. The original cases passed independent review. Verification of the later F3 changes remains pending. [Level 3 cross-engine evidence](evidence/t012-b-s-cross-engine-correctness.md) · [Independent review](evidence/t012-b-s-r-independent-review.md)
+
+T012-B-S-UI presents verified syntax diagnostics in the static editor, resolves P-25 through P-29 and records the owner's decision to defer further syntax remediation. [Frontend verification and screenshots](evidence/t012-b-s-ui.md)
+
 ### Test
 
 Pending.

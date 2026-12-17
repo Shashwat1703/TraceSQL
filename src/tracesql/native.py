@@ -12,7 +12,8 @@ from .native_report import (
     Column, DiagnosticQuery, NativeDiagnostics, NativeReport, PredicateOutcomes, TableResult,
 )
 from .native_snapshot import Rejected, Snapshot, canonical, identifier, materialize, validate_snapshot
-from .native_sql import Unsupported, plan_sql
+from .native_sql import Unparsed, Unsupported, plan_sql
+from .syntax import Malformed, native_gap
 from .report import Coverage, Engine, Gap, Provenance, SourceRelation, Status
 
 LIMITATIONS = (
@@ -61,6 +62,9 @@ def run_native(sql: str, snapshot: Snapshot, business_key: str, *, comparator: C
         comparator = validate_comparator(comparator, plan)
     except Rejected as error:
         return stop(Status.REJECTED, "invalid_native_input", str(error))
+    except (Malformed, Unparsed) as error:
+        coverage.update(parse=Coverage.UNSUPPORTED, instrumentation=Coverage.UNSUPPORTED)
+        return replace(report, status=Status.UNSUPPORTED, gaps=(native_gap(error, "unsupported_native_query", sql),))
     except Unsupported as error:
         coverage["parse"] = Coverage.COMPLETE if error.parsed else Coverage.UNSUPPORTED
         coverage["instrumentation"] = Coverage.UNSUPPORTED

@@ -31,7 +31,7 @@ jobs:
           python -m pip install --only-binary=:all: ".[web,browser,dev]"
           python -m pip check
       - name: Run frontend and report adapter tests
-        run: python -m pytest -q tests/frontend/test_reports.py
+        run: python -m pytest -q tests/frontend/test_reports.py tests/frontend/test_syntax_contract.py
       - name: Run frontend browser tests
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}\playwright
@@ -40,7 +40,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force $env:TRACESQL_UI_SCREENSHOTS | Out-Null
           python -m playwright install chromium
-          python -m pytest -q -s tests/frontend/test_browser.py
+          python -m pytest -q -s tests/frontend/test_browser.py tests/frontend/test_static_live.py tests/frontend/test_owner_acceptance.py tests/frontend/test_syntax_ui.py
       - name: Run feasibility regressions
         run: python -m pytest -q tests/feasibility
       - name: Run production tests

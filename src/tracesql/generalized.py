@@ -11,6 +11,7 @@ from .native_metrics import Mismatch
 from .native_report import DiagnosticQuery
 from .native_snapshot import Rejected, Snapshot, canonical, validate_snapshot
 from .native_sql import Unparsed, Unsupported
+from .syntax import Malformed, native_gap
 from .planner_execute import BaselineMismatch, execute
 from .planner_grain import Grain, GrainReference, assess_grain, check_reference_schema, limit_grain, validate_grain
 from .planner_limits import CEILINGS, BudgetExceeded, PlannerLimits, bound, validate_limits
@@ -156,9 +157,10 @@ def _run(sql, snapshot, key, grain, selection, limits, report):
         return stop(Status.REJECTED, "invalid_input", str(error))
     except UnicodeEncodeError:
         return stop(Status.REJECTED, "invalid_encoding", "Provide UTF-8 SQL and text values.")
-    except Unparsed as error:
+    except (Malformed, Unparsed) as error:
         report.coverage["parse"] = Coverage.UNSUPPORTED
-        return stop(Status.UNSUPPORTED, "parse_failed", str(error))
+        return fit_report(replace(report, status=Status.UNSUPPORTED,
+                                  gaps=(native_gap(error, "parse_failed", sql),)), report_limit)
     except Unsupported as error:
         report.coverage[phase] = Coverage.UNSUPPORTED
         report.coverage["checkpoints"] = Coverage.UNSUPPORTED

@@ -57,7 +57,7 @@ def test_navigation_brand_assets_and_page_bounds(browser, servers, size):
         if size == (1920, 1080):
             capture(page, "landing-1920x1080.png")
         for name, heading, path in (
-            ("Static X-Ray", "Static X-Ray", "/static-xray"),
+            ("SQL Static Analysis", "SQL Static Analysis", "/static-xray"),
             ("Data Debugger", "Data Debugger", "/data-debugger"),
             ("Examples", "Example Library", "/examples"),
             ("Documentation", "Documentation", "/documentation"),
@@ -78,7 +78,9 @@ def test_navigation_brand_assets_and_page_bounds(browser, servers, size):
         assert image.ok and image.headers["content-type"] == "image/svg+xml"
         assert '<circle' in image.text()
         assert not errors
-        assert not failed
+        # Chromium may cancel an in-flight favicon when the next page opens.
+        # The independent request above still verifies that exact asset.
+        assert not [request for request in failed if request != (favicon, "net::ERR_ABORTED")]
         assert all(status < 400 for status, _ in responses)
         assert all(url.startswith(base + "/") for url in requests)
 

@@ -2,11 +2,11 @@
 
 TraceSQL is a proposed SQL debugging workbench for analysts and SQL validation professionals tracking down missing rows, duplicates, or unexpected metrics in complex analytical queries.
 
-**Static SQL X-Ray** maps Databricks SQL dependencies and reports structural facts and conditional risks in each query scope. The **Data-Backed SQL Debugger** can run supported native DuckDB investigations on trusted local CSV files or typed in-memory snapshots.
+**SQL Static Analysis** maps Databricks SQL dependencies and reports structural facts and conditional risks in each query scope. The **Data Debugger** can run supported native DuckDB investigations on trusted local CSV files or typed in-memory snapshots.
 
 Understand and Plan are complete. The first Build task delivered a local Python package and CLI. The [approved specification](PROJECT_SPEC.md), [architecture decision](docs/planning/provisional-architecture.md) and [support matrix](docs/planning/scope-priorities.md) define the release boundaries.
 
-The public target pairs bounded Static SQL X-Ray with live diagnosis of approved synthetic scenarios. The local Python adapter accepts typed CSV and supported native DuckDB queries. Parquet remains conditional. Public uploads and arbitrary execution are disabled in the approved public profile.
+The public target pairs bounded SQL Static Analysis with live diagnosis of approved synthetic scenarios. The local Python adapter accepts typed CSV and supported native DuckDB queries. Parquet remains conditional. Public uploads and arbitrary execution are disabled in the approved public profile.
 
 ## Run the web foundation locally
 
@@ -17,13 +17,15 @@ python -m pip install -e ".[web]"
 tracesql-web --port 8000
 ```
 
-Open [the local workbench](http://127.0.0.1:8000). The launcher binds to loopback. Use the Example Library to open the published Static X-Ray fixture reports. The Data Debugger currently shows the shared workspace and its unavailable dataset and diagnostic controls.
+Open [the local workbench](http://127.0.0.1:8000). The launcher binds to loopback. In SQL Static Analysis, enter Databricks SQL or load a registered example such as the parcel scorecard. Analyze SQL to inspect structure, dependencies, findings, and coverage, or export the report JSON. The Example Library opens separate stored report previews. The Data Debugger currently shows the shared workspace and its unavailable dataset and diagnostic controls.
 
 Run the frontend suite in an installed Microsoft Edge browser with Playwright by setting `TRACESQL_TEST_BROWSER=msedge` in the process environment. GitHub Actions selects Playwright-managed Chromium with `TRACESQL_TEST_BROWSER=chromium` and provisions it using `python -m playwright install chromium`.
 
-Set `TRACESQL_WEB_MODE=public-demo` in the process environment before startup to verify the public-demo indicator and fixture-only configuration. The local launcher also binds this configuration to loopback.
+Set `TRACESQL_WEB_MODE=public-demo` in the process environment before startup to verify the public-demo indicator and fixture-only configuration. Live SQL Static Analysis analysis is available in the trusted local configuration. The local launcher also binds the public-demo configuration to loopback.
 
-## Run Static SQL X-Ray
+The web package serves the pinned editor and graph bundle locally. To rebuild it, run `npm ci` then `npm run build` in [frontend](frontend). Python installation and browser startup use the prebuilt bundle. [Bundle licenses](src/tracesql/web/static/vendor/LICENSES.txt)
+
+## Run SQL Static Analysis
 
 Use Python 3.13 in an active virtual environment.
 

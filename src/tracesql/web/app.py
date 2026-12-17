@@ -3,18 +3,22 @@
 import argparse
 import json
 import os
+from hashlib import sha256
+from secrets import token_urlsafe
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from .reports import adapt_report, label, state
+from .static_api import analyze_request
 
 HERE = Path(__file__).resolve().parent
 GITHUB = "https://github.com/Shashwat1703/TraceSQL"
 NAVIGATION = (
-    ("static_xray", "Static X-Ray"), ("debugger", "Data Debugger"),
+    ("static_xray", "SQL Static Analysis"), ("debugger", "Data Debugger"),
     ("examples", "Examples"), ("documentation", "Documentation"),
 )
 FIXTURES = {
@@ -22,6 +26,15 @@ FIXTURES = {
     "incomplete": ("Unresolved template input", "See how an opaque source limits coverage while a literal NULL comparison remains assessable."),
     "rejected": ("Statement budget", "Inspect a structured rejection when a script exceeds the supported statement count."),
 }
+SIMPLE_SQL = """SELECT
+    c.territory,
+    SUM(s.amount) AS total_sales
+FROM demo.sales AS s
+LEFT JOIN demo.customers AS c
+    ON s.customer_id = c.customer_id
+WHERE c.status = 'Active'
+GROUP BY c.territory;
+"""
 
 
 def read_fixture(slug):
@@ -37,7 +50,14 @@ def create_app(mode=None):
         raise ValueError("TRACESQL_WEB_MODE must be local or public-demo")
 
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
-    app.mount("/assets", StaticFiles(directory=HERE / "static"), name="assets")
+    assets = HERE / "static"
+    fingerprint = sha256()
+    for path in sorted(assets.rglob("*")):
+        if path.is_file():
+            fingerprint.update(path.relative_to(assets).as_posix().encode() + b"\0")
+            fingerprint.update(sha256(path.read_bytes()).digest())
+    app.mount(f"/assets/{fingerprint.hexdigest()[:16]}", StaticFiles(directory=assets), name="assets")
+    app.mount("/assets", StaticFiles(directory=assets), name="legacy_assets")
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters["label"] = label
     templates.env.globals["state"] = state
@@ -45,11 +65,15 @@ def create_app(mode=None):
     @app.middleware("http")
     async def response_headers(request, call_next):
         response = await call_next(request)
+        nonce = getattr(request.state, "editor_nonce", None)
+        style = f"; style-src 'self' 'nonce-{nonce}'" if nonce else ""
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; base-uri 'none'; "
-            "frame-ancestors 'none'; form-action 'self'"
+            "frame-ancestors 'none'; form-action 'self'" + style
         )
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.url.path.startswith("/assets/") or response.headers.get("content-type", "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-cache"
         return response
 
     def render(request, template, page, title, **context):
@@ -67,8 +91,26 @@ def create_app(mode=None):
     async def static_xray(request: Request, fixture: str | None = None):
         if fixture is not None and fixture not in FIXTURES:
             raise HTTPException(404, "Unknown fixture preview")
-        return render(request, "workbench.html", "static_xray", "Static X-Ray",
+        if mode == "local" and fixture is None:
+            request.state.editor_nonce = token_urlsafe(24)
+            return render(request, "static_live.html", "static_xray", "SQL Static Analysis",
+                          editor_nonce=request.state.editor_nonce)
+        return render(request, "workbench.html", "static_xray", "SQL Static Analysis",
                       fixture=fixture, report=read_fixture(fixture) if fixture else None)
+
+    @app.get("/static-xray/examples/{slug}", response_class=PlainTextResponse)
+    def static_example(slug: str):
+        if slug == "simple":
+            return SIMPLE_SQL
+        if slug != "parcel-scorecard":
+            raise HTTPException(404, "Unknown SQL example")
+        directory = HERE / "examples"
+        if not directory.is_dir():
+            directory = HERE.parents[2] / "examples/static"
+        return (directory / "parcel_scorecard.sql").read_text(encoding="utf-8")
+
+    if mode == "local":
+        app.post("/api/static-xray/analyze")(analyze_request)
 
     @app.get("/data-debugger")
     async def debugger(request: Request):
@@ -93,4 +135,4 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    uvicorn.run(create_app(), host="127.0.0.1", port=args.port)
+    uvicorn.run(create_app(), host="127.0.0.1", port=args.port, proxy_headers=False)

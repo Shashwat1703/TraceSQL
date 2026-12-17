@@ -1,4 +1,10 @@
 import { createSelection } from "./selection.js";
+import { findingTitle } from "./static-language.js";
+
+for (const title of document.querySelectorAll("[data-static-rule]")) {
+  const button = title.querySelector("button");
+  (button ?? title).textContent = findingTitle(title.dataset.staticRule);
+}
 
 for (const button of document.querySelectorAll("[data-collapse]")) {
   const panel = document.getElementById(button.getAttribute("aria-controls"));
@@ -37,7 +43,7 @@ for (const tablist of document.querySelectorAll("[data-tabs]")) {
   }
 }
 
-for (const workbench of document.querySelectorAll("[data-workbench]")) {
+for (const workbench of document.querySelectorAll("[data-workbench]:not([data-live])")) {
   const selection = createSelection(workbench);
   const controls = [...workbench.querySelectorAll("[data-select-id]")];
   const details = [...workbench.querySelectorAll("[data-detail-id]")];

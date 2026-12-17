@@ -1,4 +1,4 @@
-# Static SQL X-Ray workbench contract
+# SQL Static Analysis workbench contract
 
 Use `tracesql.static.analyze(sql, *, expected_grain=None)` for bounded Databricks SQL text. It returns a static v1.0 `Report` with a null execution engine. The parser runs locally. The caller supplies SQL and, optionally, the output dimensions expected from a single statement. The engine has no dataset, catalog, session configuration or physical plan.
 
@@ -15,6 +15,8 @@ payload = report.to_json()  # sorted keys, indentation, terminating LF
 Grain accepts a list or tuple of 1–32 distinct ASCII identifier names of up to 128 characters. Names are case-insensitive, identify output columns (including explicit aliases) and apply to the outermost SELECT. An omitted declaration disables the check. Duplicate names, invalid declarations and declarations for scripts with multiple statements yield structured rejections. Verified simple grouping keys are mapped back to projected output names. `observations[].missing` and `additional` are structural differences from the declaration. Actual uniqueness requires data.
 
 Run `tracesql analyze examples/static/parcel_scorecard.sql --json` for the synthetic parcel investigation. Its expected exit code is 3. Supply `--grain region --grain day` for a composite grain on a single query. The CLI reads up to 32 KiB plus one byte before decoding UTF-8. The JSON path writes UTF-8.
+
+The trusted local [web workbench](../../README.md#run-the-web-foundation-locally) sends `{"sql": "...", "expected_grain": ["region"]}` to `POST /api/static-xray/analyze`. A null or omitted grain disables that check. The endpoint requires a loopback peer and a matching loopback HTTP Origin. It caps the streamed JSON envelope at 222,208 bytes before decoding and delegates SQL and grain budgets to the static engine. Engine outcomes use HTTP 200 with the exact v1.0 JSON serializer output. Request failures use `{"error": {"code": "...", "message": "..."}}` with the applicable HTTP status. The endpoint is absent in public-demo mode.
 
 ## Rendering the report
 
@@ -88,3 +90,24 @@ Actual exports below are regression-checked against the serializer. Each file is
 - `SELECT t.k FROM db_{paramregion}.events AS t WHERE t.k = NULL` retains literal comparison semantics alongside the unresolved input. [Incomplete JSON](../../examples/static/reports/incomplete.json)
 - Nine repetitions of `SELECT 1;` exceed the statement budget. [Rejected JSON](../../examples/static/reports/rejected.json)
 - The two-statement parcel scorecard exercises reusable scopes, opaque inputs and an independent statement. [Synthetic SQL](../../examples/static/parcel_scorecard.sql) · [Hand-labelled checks](../../tests/production/test_static_enterprise.py)
+
+## Syntax diagnostic contract
+
+Read `statements[].gaps[]` and top-level `gaps[]`. A syntax record adds `category`, `diagnostic_code`, `statement_id` and `guidance` to the existing gap. Use `detail` for the explanation. The ordinary gap `code` retains its compatibility meaning, including `parse_error`, `token_error` and `unmodeled_statement_boundary`. The additive fields follow the static v1.0 extension convention. Older reports can lack them.
+
+| Field or value | Consumer behavior |
+| --- | --- |
+| `category: malformed_sql` | Report the specific structure established by the checker. |
+| `category: parser_failure` | Explain that the configured parser could not assess the input. Target-database validity remains uncertain. |
+| `diagnostic_code` | Use for stable grouping. Recognized codes are `wildcard_alias`, `missing_projection`, `empty_projection_item`, `empty_function_argument`, `missing_join_condition`, `missing_where_condition`, `missing_having_condition`, `empty_join_using`, `empty_group_by`, `missing_alias`, `scalar_cte_body`, `unmatched_delimiter`, `trailing_projection_comma`, `missing_table_alias`, `reserved_table_alias`, `empty_group_item`, `empty_order_item`, `empty_using_item`, `invalid_using_item`, `using_parentheses` and `trailing_function_comma`. Generic parser failures retain the adapter's gap code. |
+| `statement_id` | Select the reported statement, e.g. `s2`. Null means attribution is unavailable. Syntax assessment precedes scope construction. |
+| `fragment.precision: exact_token` | Underline the verified nonempty source token. It identifies relevant text, which may be the introducer of a missing condition. |
+| `fragment.precision: insertion_boundary` | Show a caret or gutter marker at the zero-width position. The excerpt is empty and `start == end`, including at EOF. |
+| `fragment.precision: statement` | Navigate to the statement and describe the location as approximate within it. |
+| `fragment: null` | Show the diagnostic without source navigation. |
+
+Static offsets count Unicode code points from zero in the submitted text after removing one leading BOM and normalizing CRLF and CR to LF. End offsets are exclusive. `line`, `column`, `end_line` and `end_column` use one-based coordinates, with the end at the same exclusive boundary. `fragment.sql` holds the original normalized slice. A replacement made for parsing contributes an exact anchor only in unchanged source text. A repeated token is identified by position. Excerpts over 512 code points are ineligible for a syntax range.
+
+Use the analyzed buffer and provenance digest. Disable navigation on stale input. Validate bounds and compare the slice with the excerpt before converting both offsets to UTF-16. The existing `sourceRange` helper handles nonempty ranges. T012-B-S-UI needs a separate zero-width conversion after verifying buffer identity and bounds. Keep a statement-level location out of token-level underlining. Display unrecognized future codes using the supplied detail and guidance.
+
+A single malformed statement normally returns `unsupported`. A script containing a failed statement and independently assessed statements returns `incomplete`. Each affected statement stops before emitting scopes, dependencies or findings. An unclosed quote can prevent reliable tokenization of the entire script. `completed` describes completion of the supported static checks. Database execution, complete grammar validation and catalog binding require separate evidence.

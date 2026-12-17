@@ -29,13 +29,15 @@ tracesql = "tracesql.cli:main"
 tracesql-web = "tracesql.web.app:main"
 
 [tool.setuptools]
-packages = ["tracesql", "tracesql.web", "tracesql.web.fixtures"]
+packages = ["tracesql", "tracesql.web", "tracesql.web.fixtures", "tracesql.web.examples"]
 include-package-data = false
 
 [tool.setuptools.package-dir]
 "" = "src"
 "tracesql.web.fixtures" = "examples/static/reports"
+"tracesql.web.examples" = "examples/static"
 
 [tool.setuptools.package-data]
-"tracesql.web" = ["templates/*.html", "static/*.css", "static/*.js", "static/brand/*.svg", "static/fonts/*"]
+"tracesql.web" = ["templates/*.html", "static/*.css", "static/*.js", "static/brand/*.svg", "static/fonts/*", "static/vendor/*"]
 "tracesql.web.fixtures" = ["*.json"]
+"tracesql.web.examples" = ["parcel_scorecard.sql"]

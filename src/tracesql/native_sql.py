@@ -3,9 +3,10 @@
 from dataclasses import dataclass
 from typing import Literal
 
-import sqlglot
 from sqlglot import exp
 from sqlglot.errors import ParseError, TokenError
+
+from .syntax import duckdb_parse
 
 
 class Unsupported(ValueError):
@@ -53,9 +54,9 @@ class NativePlan:
 
 def plan_sql(sql: str, business_key: str, relations: dict[str, dict[str, str]]) -> NativePlan:
     try:
-        statements = sqlglot.parse(sql, read="duckdb")
+        statements = duckdb_parse(sql)
     except (ParseError, TokenError) as error:
-        raise Unparsed("The DuckDB parser could not read the SQL.") from error
+        raise Unparsed("SQLGlot could not parse the SQL in DuckDB mode.") from error
     require(len(statements) == 1 and isinstance(statements[0], exp.Select), "Use exactly one SELECT.")
     query = statements[0]
     require(allowed_args(query, "expressions", "from_", "joins", "where", "group", "order"),

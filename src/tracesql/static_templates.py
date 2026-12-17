@@ -25,6 +25,24 @@ class Prepared:
     gap: Gap | None = None
     edits: list[tuple[int, int, int]] = field(default_factory=list)
 
+    def original_token(self, source, region, token):
+        """Invert parser coordinates only for spans wholly in unchanged source text."""
+        shift = region.tokens[0].start
+        for start, end, width in self.edits:
+            parser_start = start - shift
+            if token.end < parser_start:
+                break
+            if token.start < parser_start + width:
+                return None
+            shift += end - start - width
+        start, end = token.start + shift, token.end + 1 + shift
+        if (0 <= token.start <= token.end < len(self.sql)
+                and source[start:end] == self.sql[token.start:token.end + 1]
+                and any(t.start == start and t.end + 1 == end and t.token_type == token.token_type
+                        for t in region.tokens)):
+            return start, end
+        return None
+
 
 def prepare(sql: str, region: Region) -> Prepared:
     tokens = region.tokens

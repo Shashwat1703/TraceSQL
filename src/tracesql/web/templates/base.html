@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('assets', path='brand/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('assets', path='app.css') }}">
   <script type="module" src="{{ url_for('assets', path='app.js') }}"></script>
+  {% block head %}{% endblock %}
 </head>
 <body class="page-{{ page }}">
   <a class="skip-link" href="#main">Skip to content</a>

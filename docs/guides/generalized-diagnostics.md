@@ -43,6 +43,10 @@ Construct Python references with `GrainReference(source_id, population, rows, lo
 
 The shared envelope has mode `generalized`, schema version `1.3`, profile `duckdb-generalized-1`, status, grammar, configured budgets and coverage. Version 1.0 remains static X-Ray, 1.1 the original native adapter, and 1.2 CSV-native. JSON uses exact decimal strings and ISO dates. Serialization is deterministic and execution timing is outside the report identity.
 
+Native, CSV-native and generalized adapters expose structured syntax diagnostics in top-level `gaps[]` using the [syntax diagnostic fields](static-xray.md#syntax-diagnostic-contract). DuckDB-mode offsets refer to the **exact submitted SQL**, including CRLF and any BOM, as recorded in provenance. Use the raw buffer for verification. The native compatibility code is `unsupported_native_query`, and generalized parsing uses `parse_failed`. Look for the additive category before treating a gap as a syntax diagnostic. An ordinary unsupported-query or binding gap can describe a valid DuckDB construct outside the execution profile.
+
+Route new SQL entry points through `analyze`, `run_native`, `run_csv_native`, `run_generalized` or `run_csv_generalized`. The shared parser checks run before binding and query generation. The static adapter applies the Databricks star rule and maintains its own script, template and resource policies. Execution adapters validate the snapshot and single-statement profile and run the original SQL for both baselines. Preserve that input separately from generated sibling SQL. For parser or execution changes run the [cross-engine syntax corpus](../../tests/production/test_sql_syntax.py), all production and feasibility regressions, and the frontend contract suite.
+
 | Field | Frontend use |
 | --- | --- |
 | `snapshot`, `snapshot_sha256`, `ingestion`, `ingestion_outcome` | Display typed population, caller-declared completeness and CSV validation. Input paths are absent. |

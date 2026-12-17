@@ -7,7 +7,8 @@ export function createSelection(workbench) {
   const selection = {
     get current() { return current; },
     set(value) {
-      current = value && Object.freeze({ kind: value.kind, id: value.id, scopeId: value.scopeId });
+      current = value && Object.freeze({ kind: value.kind, id: value.id, scopeId: value.scopeId,
+        navigate: value.navigate });
       workbench.dispatchEvent(new CustomEvent("tracesql:selectionchange", { detail: current }));
     },
   };
@@ -16,12 +17,14 @@ export function createSelection(workbench) {
 }
 
 // Returns half-open UTF-16 offsets in the normalized buffer, or null for an unverified excerpt.
-export function sourceRange(buffer, fragment) {
+export const normalizedSource = buffer => buffer.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+
+export function sourceRange(buffer, fragment, { allowEmpty = false } = {}) {
   if (!fragment || !Number.isInteger(fragment.start) || !Number.isInteger(fragment.end)) return null;
-  const normalized = buffer.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const normalized = normalizedSource(buffer);
   const points = Array.from(normalized);
   const { start, end, sql } = fragment;
-  if (start < 0 || end <= start || end > points.length) return null;
+  if (start < 0 || end < start || (!allowEmpty && end === start) || end > points.length) return null;
   if (points.slice(start, end).join("") !== sql) return null;
   return { start: points.slice(0, start).join("").length, end: points.slice(0, end).join("").length };
 }

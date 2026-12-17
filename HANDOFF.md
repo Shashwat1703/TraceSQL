@@ -19,9 +19,15 @@ T010-C and T010-D passed GitHub Actions on their approved commits. T010-E added 
 
 T011-R2 independently approved and the checkpoint is closed. Both SQL engines are feature-frozen except necessary integration, correctness and security fixes. Public worker containment remains an outstanding shipping gate. Run `tracesql analyze examples/static/parcel_scorecard.sql --json` to inspect the 232-line synthetic demonstration. Exit 3 preserves the incomplete statement and seven supported findings. Use the [static workbench contract and example JSON](docs/guides/static-xray.md) for frontend integration and the [implementation evidence](evidence/t011-static-xray.md) for verification.
 
-T012-A has owner visual approval. The loopback frontend provides the shared workbench shell, published Static X-Ray fixture previews and a read-only Data Debugger workspace. The Edge browser suite passes locally. T012-A-C awaits the pushed commit's required GitHub Actions run using managed Chromium. See the [local startup and browser selection instructions](README.md#run-the-web-foundation-locally), [checkpoint evidence and deferred improvements](evidence/t012-a-frontend.md) and [UI verification skill](.agents/skills/ui-verification/SKILL.md).
+T012-A closed with owner visual approval and successful [GitHub Actions verification](https://github.com/Shashwat1703/TraceSQL/actions/runs/49154494513). T012-B adds live Static X-Ray for trusted local use and awaits owner review. The parcel scorecard can be loaded and analyzed in the workbench. [Startup and browser selection](README.md#run-the-web-foundation-locally) · [Level 3 evidence](evidence/t012-b-static-workbench.md)
 
 Target B with C and D fallbacks. Render Free is the first preview candidate at zero spend. Verify the account tier, resource fit and security gates ahead of separate deployment approval. Public arbitrary SQL execution and uploads remain disabled. Experiment 3 is deferred and needs separate owner authorization. [Closeout evidence](evidence/t009-e-plan-closure.md)
+
+T012-B-P uses the approved product names SQL Static Analysis and Finding Details. The refinement evidence includes the owner's manual observations, the panel and investigation-state changes, and the deferred user guide and guided investigations. [Usability evidence](evidence/t012-b-p-usability.md)
+
+The owner generally accepted T012-B-F after a browser cache bypass. T012-B-S corrected the three original P-21 cases, and independent review found related structural issues. F3 remediation still awaits independent verification. The owner authorized T012-B-S-UI and deferred further syntax remediation. The frontend implements P-25 through P-29 and consumes verified syntax diagnostics through shared CodeMirror and report helpers. Owner review is next. [Acceptance evidence](evidence/t012-b-f-owner-acceptance.md) · [Frontend evidence](evidence/t012-b-s-ui.md) · [Editor contract](docs/guides/static-xray.md#syntax-diagnostic-contract)
+
+T012-B is a development checkpoint with owner acceptance deferred and F3 independent verification pending. Review the documented syntax coverage limits before any release decision. [Checkpoint record](evidence/t012-b-checkpoint.md)
 
 ## Evidence policy
 

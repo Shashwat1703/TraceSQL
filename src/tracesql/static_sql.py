@@ -45,6 +45,7 @@ class Region:
     sql: str
     tokens: tuple[Token, ...]
     boundary_known: bool
+    unmatched: Token | None = None
 
 
 def rendered(node: exp.Expr, clause: str | None = None) -> Fragment:
@@ -113,14 +114,15 @@ def statement_regions(sql: str, tokens: list[Token]):
             yield Region(sql[token.start:], tuple(tokens[index:]), False)
             return
         if kind in OPENERS:
-            expected.append(OPENERS[kind])
+            expected.append(token)
         elif kind in CLOSERS:
-            if not expected or expected.pop() != kind:
-                yield Region(sql[tokens[start].start:], tuple(tokens[start:]), False)
+            if not expected or OPENERS[expected.pop().token_type] != kind:
+                yield Region(sql[tokens[start].start:], tuple(tokens[start:]), False, token)
                 return
         elif kind == TokenType.SEMICOLON and not expected:
             if index > start:
                 yield Region(sql[tokens[start].start:token.start].rstrip(), tuple(tokens[start:index]), True)
             start = index + 1
     if start < len(tokens):
-        yield Region(sql[tokens[start].start:].rstrip(), tuple(tokens[start:]), not expected)
+        yield Region(sql[tokens[start].start:].rstrip(), tuple(tokens[start:]), not expected,
+                     expected[-1] if expected else None)

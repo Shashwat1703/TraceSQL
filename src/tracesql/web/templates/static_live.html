@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "components.html" import icon, panel, tabs, tab_panel %}
+{% macro tools(panel, label, expandable=true, expand_label=none) %}
+<span class="panel-controls">
+  <button class="button" type="button" data-help="{{ label }}" aria-label="{{ label }} help">?</button>
+  {% if expandable %}<button class="button" type="button" data-maximize="{{ panel }}" aria-label="{{ expand_label or ('Expand ' ~ label) }}">{{ expand_label or 'Expand' }}</button>{% endif %}
+  <button class="button" type="button" data-hide="{{ panel }}" aria-label="Hide {{ label }}">Hide</button>
+</span>
+{% endmacro %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('assets', path='static-live.css') }}">
+<link rel="stylesheet" href="{{ url_for('assets', path='sql-diagnostics.css') }}">
+<script type="module" src="{{ url_for('assets', path='static-live.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="live-workbench" data-workbench data-live data-editor-nonce="{{ editor_nonce }}">
+  <header class="live-header">
+    <div class="workspace-title">
+      <span class="feature-icon">{{ icon('scan', 20) }}</span>
+      <div><h1>SQL Static Analysis</h1><p>Databricks SQL · Static analysis</p></div>
+    </div>
+    <div class="workspace-actions">
+      <button class="button" type="button" data-open="layout">Layout &amp; Panels <span data-hidden-count hidden></span></button>
+      <label class="sr-only" for="live-example">SQL example</label>
+      <select id="live-example">
+        <option value="" disabled selected>Load example…</option>
+        <option value="{{ url_for('static_example', slug='simple').path }}">Sales by territory</option>
+        <option value="{{ url_for('static_example', slug='parcel-scorecard').path }}">Parcel scorecard</option>
+      </select>
+      <a class="button" href="{{ url_for('examples') }}">Stored previews</a>
+      <button class="button" type="button" data-export disabled>Export JSON</button>
+      <button class="button button-primary" type="button" data-analyze disabled>Analyze SQL</button>
+    </div>
+  </header>
+  <div class="live-status" role="status" aria-live="polite"><span data-status>Empty workspace</span><span data-message>Enter SQL or load an example.</span><span data-counts></span></div>
+  <div data-history-actions hidden>
+    <button type="button" class="button" data-history>View Previous Results</button>
+  </div>
+  <div data-stale-notice role="status" class="stale-notice" hidden></div>
+  <div class="stale-notice" data-layout-notice role="status" hidden></div>
+  <div class="live-grid">
+    <aside class="panel live-structure" id="live-structure" data-panel="structure" aria-labelledby="structure-title">
+      <header class="panel-header"><h2 id="structure-title">{{ icon('branch') }} SQL Structure</h2>{{ tools('structure', 'SQL Structure') }}</header>
+      <div class="live-search"><label class="sr-only" for="scope-search">Search SQL structure</label><input id="scope-search" class="field" type="search" placeholder="Search SQL structure"></div>
+      <div class="live-scroll" data-structure><p class="live-placeholder">Analyze SQL to explore statements and sources.</p></div>
+    </aside>
+    <div data-resize="left"></div>
+    <div class="live-center">
+    <section class="panel live-editor" data-panel="editor" aria-labelledby="live-editor-title">
+      <header class="panel-header">
+        <h2 id="live-editor-title">{{ icon('console') }} SQL Editor</h2>
+        <div class="editor-tools">
+          <button class="button" type="button" data-find>Find</button>
+          <button class="button" type="button" data-copy>Copy</button>
+          <button class="button" type="button" data-clear>Clear Workspace</button>
+          {{ tools('editor', 'SQL Editor') }}
+        </div>
+      </header>
+      <div class="editor-grain">
+        <label for="expected-grain">Expected output grain</label>
+        <input class="field" id="expected-grain" placeholder="region, day (optional)" autocomplete="off" spellcheck="false">
+        <span data-lines>1 line</span>
+      </div>
+      <div data-editor></div>
+      <div class="editor-foot" data-location role="status">One or more Databricks SQL statements</div>
+    </section>
+    <div data-resize="editor"></div>
+    <section class="panel live-bottom" data-panel="dependencies" aria-label="Dependency Explorer">
+      <header class="panel-header"><h2>Dependency Explorer</h2>{{ tools("dependencies", "Dependency Explorer", expand_label="Expand graph") }}</header>
+      {{ tabs('live-evidence', [('graph', 'Graph'), ('table', 'Dependency Table'), ('coverage', 'Coverage'), ('provenance', 'Provenance'), ('json', 'Report JSON')]) }}
+      {% call tab_panel('live-evidence', 'graph', true) %}
+      <div class="graph-toolbar">
+        <span>Query → input it uses · Drag to pan</span>
+        <label>Orientation <select data-orientation><option value="LR">Horizontal</option><option value="TB">Vertical</option></select></label>
+        <div class="graph-actions">
+          <button class="button" type="button" data-graph-action="out" aria-label="Zoom out">−</button>
+          <button class="button" type="button" data-graph-action="in" aria-label="Zoom in">+</button>
+          <button class="button" type="button" data-graph-action="fit">Fit</button>
+        </div>
+      </div>
+      <div class="graph-viewport" data-graph tabindex="0" role="region" aria-label="Dependency graph. Use arrow keys to pan."></div>
+      <p class="graph-legend">Root query · CTE · Catalog candidate · Nested scope · Unresolved input<br>Relationships use solid lines, dotted amber for unresolved inputs, dotted purple for correlation and teal for set branches.</p>
+      {% endcall %}
+      {% call tab_panel('live-evidence', 'table') %}
+      <label class="table-search">Search dependencies <input class="field" data-edge-search type="search"></label>
+      <div data-edges></div>
+      {% endcall %}
+      {% call tab_panel('live-evidence', 'coverage') %}<div class="panel-content" data-coverage></div>{% endcall %}
+      {% call tab_panel('live-evidence', 'provenance') %}<div class="panel-content" data-provenance></div>{% endcall %}
+      {% call tab_panel('live-evidence', 'json') %}<pre class="raw-report" data-json></pre>{% endcall %}
+    </section>
+    </div>
+    <div data-resize="right"></div>
+    <div class="live-right">
+    <section class="panel live-results" data-panel="findings" id="live-results" aria-labelledby="findings-title">
+      <header class="panel-header"><h2 id="findings-title">{{ icon('scan') }} Analysis Findings</h2><span data-finding-count></span>{{ tools("findings", "Analysis Findings") }}</header>
+      <div data-gap-summary></div>
+      <div class="filter-bar">
+        <button type="button" class="button" data-open="filters">Filter findings</button>
+        <span data-active-filters></span><button type="button" class="button" data-clear-filters hidden>Clear all filters</button>
+      </div>
+      <dialog id="filters" aria-labelledby="filters-title" class="workbench-dialog">
+        <h2 id="filters-title">Filter findings</h2>
+        <div class="filter-fields">
+          {% for key, name in [('rule_id','Rule'), ('severity','Severity'), ('evidence','Evidence'), ('scope_id','Scope')] %}
+          <label>{{ name }} <select data-filter="{{ key }}"><option value="">All</option></select></label>
+          {% endfor %}
+        </div>
+        <footer class="dialog-actions"><button class="button" type="button" data-reset>Reset</button>
+        <button class="button" type="button" data-close>Cancel</button>
+        <button class="button button-primary" type="button" data-apply-filters>Apply</button></footer>
+      </dialog>
+      <div data-findings class="live-scroll"><p class="live-placeholder">Findings appear after analysis.</p></div>
+    </section>
+      <div data-resize="findings"></div>
+      <section class="panel selected-section" data-panel="details" aria-labelledby="live-selected-title">
+        <header class="panel-header"><h2 id="live-selected-title">{{ icon('layers') }} Finding Details</h2>
+          <div class="panel-controls"><button class="button" type="button" data-open="reading" aria-label="Expand Finding Details">Expand</button>
+          {{ tools('details', 'Finding Details', false) }}</div></header>
+        <div data-selected class="live-scroll" aria-live="polite"><p class="live-placeholder">Select a scope, source, or finding.</p></div>
+      </section>
+    </div>
+  </div>
+  <dialog id="layout" aria-labelledby="layout-title" class="workbench-dialog">
+    <h2 id="layout-title">Workspace Layout</h2>
+    <fieldset class="layout-visibility"><legend>Panel visibility</legend>
+      <div data-layout-options></div><button type="button" class="button" data-show-all>Show all panels</button>
+    </fieldset>
+    <fieldset class="layout-dimensions"><legend>Panel dimensions</legend><div data-layout-dimensions></div></fieldset>
+    <footer class="dialog-actions"><button class="button" type="button" data-layout-reset>Reset Layout</button><button class="button" type="button" data-close>Close</button></footer>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title" class="workbench-dialog">
+    <h2 id="help-title"></h2><p data-help-intro></p>
+    <details><summary>Workbench glossary</summary><dl data-glossary></dl></details>
+    <footer class="dialog-actions"><a class="button" href="{{ url_for('documentation') }}">Documentation</a><button class="button" type="button" data-close>Close</button></footer>
+  </dialog>
+  <dialog id="reading" aria-labelledby="reading-title" class="workbench-dialog reading-dialog">
+    <h2 id="reading-title">Finding Details</h2><div data-reading></div>
+    <footer class="dialog-actions"><button class="button" type="button" data-previous>Previous finding</button><button class="button" type="button" data-next>Next finding</button>
+    <button class="button" type="button" data-copy-details>Copy finding details</button><button class="button" type="button" data-jump>Go to SQL</button><button class="button button-primary" type="button" data-close>Close</button></footer>
+  </dialog>
+  <dialog id="clear-confirmation" aria-labelledby="clear-title" class="workbench-dialog">
+    <h2 id="clear-title">Clear current investigation?</h2>
+    <p>This removes your SQL, grain and analysis results from the workspace. Export your report first if you want to keep it.</p>
+    <footer class="dialog-actions"><button class="button" type="button" data-close autofocus>Cancel</button><button class="button button-primary" type="button" data-confirm-clear>Clear Workspace</button></footer>
+  </dialog>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+.sql-diagnostic {
+  border-inline-start: 3px solid var(--danger, #ef6464);
+  color: #ffcbcb;
+  overflow-wrap: anywhere;
+  margin-block: 6px;
+  padding-inline: 8px;
+}
+.sql-diagnostic[data-diagnostic="unsupported_syntax"] {
+  border-color: #d99a32;
+  color: #ffd68f;
+}
+.cm-line .sql-diagnostic-token {
+  text-decoration: underline wavy #ff8181;
+  text-underline-offset: 3px;
+}
+.cm-line .sql-diagnostic-insertion {
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: 0;
+  height: 1em;
+  border-inline-start: 3px solid #ff8181;
+}
+.cm-editor .cm-tooltip:has(.sql-diagnostic-tooltip) {
+  background: var(--panel);
+  color: #ffe5e5;
+  border: 1px solid #ef6464;
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #0008;
+}
+.sql-diagnostic-tooltip {
+  max-width: min(340px, 80vw);
+  padding: 6px 9px;
+  font: 12px/1.45 var(--font);
+  overflow-wrap: anywhere;
+}

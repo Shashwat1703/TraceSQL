@@ -4,7 +4,6 @@ from dataclasses import dataclass
 import re
 from string import ascii_lowercase, ascii_uppercase
 
-import sqlglot
 from sqlglot import Dialect, exp
 from sqlglot.tokens import TokenType
 from sqlglot.errors import OptimizeError, ParseError, TokenError
@@ -13,6 +12,7 @@ from sqlglot.optimizer.scope import Scope, traverse_scope
 from .native_report import Column
 from .planner_limits import PlannerLimits, bound
 from .native_sql import Unparsed, Unsupported, allowed_args, check_table, render, require
+from .syntax import duckdb_parse
 
 
 OUTPUT = ""  # CTE names are nonempty, so this identifies the outer SELECT.
@@ -238,7 +238,7 @@ def parse(sql: str, limits: PlannerLimits) -> exp.Select:
                 bound(limits, "syntax_depth", depth)
             elif token.token_type in (TokenType.R_PAREN, TokenType.R_BRACKET, TokenType.R_BRACE):
                 depth = max(0, depth - 1)
-        statements = sqlglot.parse(sql, read="duckdb")
+        statements = duckdb_parse(sql, tokens)
     except (ParseError, TokenError, RecursionError) as error:
         raise Unparsed("DuckDB-dialect parse failed. Supply one supported SELECT.") from error
     require(len(statements) == 1 and type(statements[0]) is exp.Select, "Use one native SELECT.")

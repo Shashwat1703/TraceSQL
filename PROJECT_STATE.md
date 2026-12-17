@@ -44,4 +44,21 @@ T011-F addressed all four independent static review findings. All 431 local regr
 
 T012-A implemented the shared frontend during Build. The loopback application serves five routes, three existing Static X-Ray fixture exports, and the Data Debugger workspace with explicit unavailable controls. The frontend adapters consume the frozen report formats. [Level 2 frontend evidence](evidence/t012-a-frontend.md) · [Local startup](README.md#run-the-web-foundation-locally)
 
-T012-A-C records owner approval of all five screenshots and the deferred visual backlog. The final local frontend run used the explicit `TRACESQL_TEST_BROWSER=msedge` setting and passed all 14 tests. Local Playwright Chromium download failed on DNS resolution. CI installs and selects managed Chromium explicitly, and its run on the pushed checkpoint is the remaining closure verification. [Checkpoint closure evidence](evidence/t012-a-frontend.md#owner-approved-deferred-improvements).
+T012-A-C closed at `84cfb5a`. The owner approved the five screenshots, all 14 local frontend tests passed in Edge, and managed Chromium passed in [GitHub Actions](https://github.com/Shashwat1703/TraceSQL/actions/runs/49154494513). [Deferred visual improvements](evidence/t012-a-frontend.md#owner-approved-deferred-improvements)
+
+T012-B connects the trusted local Static X-Ray editor to the frozen engine, with synchronized navigation, dependency graph, coverage and deterministic JSON export. It passed local verification and awaits owner review. [Level 3 workbench evidence](evidence/t012-b-static-workbench.md)
+
+T012-B-P adopts the owner-approved SQL Static Analysis naming and refines Finding Details, configurable layouts, evidence exploration and investigation states. The owner testing observations and deferred user guide and guided investigations are recorded in the [usability evidence](evidence/t012-b-p-usability.md).
+
+T012-B-F addressed the second owner acceptance session in the frontend and recorded P-21A, P-21B and P-21C as high-priority static release blockers. [Owner acceptance and release blocker evidence](evidence/t012-b-f-owner-acceptance.md)
+
+T012-B-S corrected the three P-21 defects locally and verified structured syntax diagnostics through the static and debugger entry points. All 355 production, 166 feasibility and 32 frontend tests passed at that milestone. Subsequent independent review verified the three original inputs and identified related structural issues. [Cross-engine evidence](evidence/t012-b-s-cross-engine-correctness.md) · [Independent review](evidence/t012-b-s-r-independent-review.md)
+
+T012-B-S-R independently verified the original P-21 cases and requested five structural corrections. T012-B-S-F implemented and verified those corrections locally. Independent re-review is pending. [Remediation evidence](evidence/t012-b-s-f-review-remediation.md)
+
+T012-B-S-F2 addressed the three residual structural findings from T012-B-S-R2. Focused independent verification remains the backend closure gate. [Remediation evidence](evidence/t012-b-s-f2-final-remediation.m)
+T012-B-S-F3 corrected the reserved and quoted relation alias diagnostics and nested grouping separator checks identified in R3. Independent verification remains pending. [Remediation evidence](evidence/t012-b-s-f3-review-remediation.md)
+
+T012-B-S-UI implements P-25 through P-29 and displays backend-provided syntax diagnostics in the editor and report summary. The owner authorized the frontend to proceed and deferred further syntax remediation. The UI changes await owner review. [Frontend evidence and captures](evidence/t012-b-s-ui.md)
+
+T012-B is retained as a development checkpoint. Owner acceptance is deferred, and F3 independent verification remains pending. Documented parser coverage limitations remain open. [Checkpoint record](evidence/t012-b-checkpoint.md)

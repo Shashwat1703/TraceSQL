@@ -12,6 +12,7 @@ from sqlglot.dialects.databricks import Databricks
 from sqlglot.errors import ErrorLevel
 
 from sqlglot import exp, tokenize
+from sqlglot.tokens import TokenType
 from sqlglot.errors import OptimizeError, ParseError, TokenError
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.scope import Scope as ParserScope, traverse_scope
@@ -26,6 +27,7 @@ from .static_semantics import RULES, evaluate
 from .static_sql import (CLOSERS, OPENERS, DIALECT, Navigator, Region, excerpt, rendered, restorations,
                          restored, statement_regions)
 from .static_templates import SLOT, prepare
+from .syntax import Malformed, StructuralChecks, location, parser_gap
 
 CAPABILITIES = (
     "statement_boundaries", "parse", "scope_graph", "source_relations",
@@ -67,10 +69,22 @@ def make_report(status: Status, sql: str | None, **sections) -> Report:
     )
 
 
-class StaticParser(Databricks.Parser):
-    def _warn_unsupported(self):
-        # The upstream fallback logs caller SQL. The statement gap conveys this outcome.
-        pass
+class StaticParser(StructuralChecks, Databricks.Parser):
+    strict_trailing_commas = True
+
+    def _projection_item(self):
+        item = super()._projection_item()
+        if isinstance(item, (exp.Alias, exp.Aliases)):
+            value = item.this.unnest()
+            star = value.this if isinstance(value, exp.Column) else value
+            if isinstance(star, exp.Star):
+                pos = star.meta.get("start")
+                if pos is not None and self.sql[pos:pos + 1] == "*":
+                    alias = item.args.get("alias")
+                    token = self._prev
+                    verified = alias and (token.start, token.end) == (alias.meta.get("start"), alias.meta.get("end"))
+                    self._invalid("wildcard_alias", token if verified else None)
+        return item
 
 
 def reject(code):
@@ -118,7 +132,7 @@ def analyze_script(sql, declared):
         return make_report(
             Status.UNSUPPORTED, sql,
             coverage=coverage(Coverage.NOT_ASSESSED, statement_boundaries=Coverage.UNSUPPORTED),
-            gaps=(Gap("token_error", detail="The tokenizer could not establish script boundaries."),),
+            gaps=(parser_gap("token_error", "The tokenizer could not establish script boundaries."),),
         )
     limits.check(len(tokens), limits.TOKENS, "token_limit")
     depth = 0
@@ -175,6 +189,9 @@ def analyze_region(sql: str, region: Region, statement_id: str, session_unknown:
     original = excerpt(sql, start, start + len(region.sql), "source_statement")
     templates = {}
 
+    def statement_location():
+        return location(sql, start, start + len(region.sql), "statement")
+
     def unsupported(gap: Gap, changes_session: bool = False, **assessed: Coverage) -> RegionResult:
         assessed.setdefault("statement_boundaries", Coverage.COMPLETE)
         return RegionResult(
@@ -184,6 +201,13 @@ def analyze_region(sql: str, region: Region, statement_id: str, session_unknown:
         )
 
     if not region.boundary_known:
+        if (region.unmatched and starts_query(region)
+                and region.unmatched.token_type not in (TokenType.L_BRACE, TokenType.R_BRACE)):
+            token = region.unmatched
+            problem = Malformed("unmatched_delimiter", token)
+            return unsupported(problem.gap("unmodeled_statement_boundary", statement_id,
+                                           location(sql, token.start, token.end + 1, "exact_token")),
+                               statement_boundaries=Coverage.UNSUPPORTED)
         return unsupported(
             Gap("unmodeled_statement_boundary", original),
             statement_boundaries=Coverage.UNSUPPORTED,
@@ -197,7 +221,8 @@ def analyze_region(sql: str, region: Region, statement_id: str, session_unknown:
                               error_level=ErrorLevel.IMMEDIATE)
         trees = parser.parse(tokenize(prepared.sql, read=DIALECT), prepared.sql)
         if len(trees) != 1 or trees[0] is None:
-            return unsupported(Gap("parse_error"))
+            return unsupported(parser_gap("parse_error", "Expected one parseable statement.",
+                                          statement_id, statement_location()), parse=Coverage.UNSUPPORTED)
         tree = trees[0]
         stack = [(tree, 1)]
         while stack:
@@ -209,6 +234,15 @@ def analyze_region(sql: str, region: Region, statement_id: str, session_unknown:
             limits.check(budget["ast"], limits.AST_NODES, "ast_node_limit")
             limits.check(depth, limits.AST_DEPTH, "ast_depth_limit")
             stack.extend((child, depth + 1) for child in node.iter_expressions())
+    except Malformed as error:
+        span = prepared.original_token(sql, region, error.token) if error.token is not None else None
+        fragment = statement_location()
+        if span:
+            first, end = span
+            fragment = location(sql, end if error.insertion else first, end,
+                                "insertion_boundary" if error.insertion else "exact_token")
+        return unsupported(error.gap("parse_error", statement_id, fragment),
+                           changes_session=not starts_query(region), parse=Coverage.UNSUPPORTED)
     except ParseError as error:
         message = error.errors[0]["description"] if error.errors else ""
         if message.startswith("Maximum number of AST nodes"):
@@ -216,12 +250,16 @@ def analyze_region(sql: str, region: Region, statement_id: str, session_unknown:
         if message.startswith("Maximum recursion depth"):
             raise limits.LimitExceeded("nesting_limit") from None
         return unsupported(
-            Gap("parse_error", detail="The Databricks parser could not parse this statement."),
+            parser_gap("parse_error", "SQLGlot could not parse this statement in Databricks mode.",
+                       statement_id, statement_location()),
             changes_session=not starts_query(region), parse=Coverage.UNSUPPORTED,
         )
     if not isinstance(tree, (exp.Select, exp.SetOperation)) or tree.find(exp.Into, exp.Command, exp.DML, exp.DDL):
         return unsupported(Gap("unsupported_statement", original), changes_session=True,
                            parse=Coverage.COMPLETE)
+    if any(not isinstance(cte.this, exp.Query) for cte in tree.find_all(exp.CTE)):
+        return unsupported(Gap("unsupported_scope", detail="The parser did not identify a query in a CTE body."),
+                           parse=Coverage.COMPLETE, scope_graph=Coverage.UNSUPPORTED)
     for table in tree.find_all(exp.Table):
         if isinstance(table.this, exp.Placeholder) and table.this.name in templates:
             name = table.this.name

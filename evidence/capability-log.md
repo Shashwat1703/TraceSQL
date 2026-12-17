@@ -46,3 +46,7 @@ T010-E-F used the separately supplied adversarial ledger, manual SQL golden-veri
 T010-E-C applied SQL golden-verification to the conditional retest finding and checked snapshot provenance in capped v1.3 reports. Git, pytest and installed-wheel CLI checks verified the checkpoint candidate. [Closure evidence](t010-e-f-remediation.md#t010-e-c-checkpoint-closure).
 
 T012-A used local reference-image inspection, project-local Playwright with Edge, installed-package checks and manual application of the new repository UI verification skill. [Browser captures and verification](t012-a-frontend.md).
+
+T012-B manually applied the repository UI and SQL golden-verification skills. Playwright exercised the local engine integration, inspected directed dependencies and verified browser exports against the production serializer. [Workbench evidence](t012-b-static-workbench.md)
+
+T012-B-S applied SQL golden verification using labeled malformed/valid pairs, SQLGlot token and AST inspection, original-input DuckDB execution, execution-boundary traps and before/after report fingerprints. Pytest exercised both CLIs and the loopback API. [Cross-engine evidence](t012-b-s-cross-engine-correctness.md)

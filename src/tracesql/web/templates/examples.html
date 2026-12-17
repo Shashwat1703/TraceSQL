@@ -3,12 +3,12 @@
 {% block content %}
 <div class="content interior">
   <header class="page-heading"><div class="eyebrow">{{ icon('layers', 15) }} Fixture library</div><h1>Example Library</h1>
-    <p>Open a published synthetic report in the Static X-Ray workbench.</p></header>
+    <p>Open a published synthetic report in the SQL Static Analysis workbench.</p></header>
   <div class="example-grid">
     {% for slug, item in fixtures.items() %}
     {% set report = reports[slug] %}
     <article class="example-card panel">
-      <div class="example-content"><div class="example-top">{{ badge(report.raw.status) }}<span class="kind">Static X-Ray</span></div>
+      <div class="example-content"><div class="example-top">{{ badge(report.raw.status) }}<span class="kind">SQL Static Analysis</span></div>
         <h2>{{ item[0] }}</h2><p>{{ item[1] }}</p>
         {% if report.sql_excerpt %}<pre><code>{{ report.sql_excerpt }}</code></pre>{% else %}<div class="example-gap"><code>{{ report.gaps[0].code }}</code></div>{% endif %}
         <a class="button" href="{{ url_for('static_xray').include_query_params(fixture=slug) }}">Open fixture preview {{ icon('arrow') }}</a>

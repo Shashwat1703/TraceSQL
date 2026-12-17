@@ -136,7 +136,7 @@
           {% for finding in report.raw.findings %}
           <article class="finding" data-evidence-class="{{ finding.evidence }}">
             <div class="finding-meta">{{ badge(finding.evidence) }}<span>{{ finding.severity | label }} severity</span></div>
-            <h3>{{ select_button('finding', finding.id, finding.rule_id | label, finding.scope_id) }}</h3>
+            <h3{% if is_static %} data-static-rule="{{ finding.rule_id }}"{% endif %}>{{ select_button('finding', finding.id, finding.rule_id | label, finding.scope_id) }}</h3>
             <p>{{ finding.consequence }}</p>
             <code class="fragment">{{ finding.fragment.sql }}</code>
           </article>
@@ -146,13 +146,13 @@
         {{ notice('rejected' if report and report.raw.status == 'rejected' else 'empty', 'No findings reported', 'The rejected input has no findings. See Coverage for the rejection code.' if report and report.raw.status == 'rejected' else 'Findings appear here when the report includes them.', 'scan') }}
         {% endif %}
       {% endcall %}
-      {% call panel('selected', 'Selected Evidence', 'layers') %}
+      {% call panel('selected', 'Finding Details' if is_static else 'Selected Evidence', 'layers') %}
         <div aria-live="polite" class="selected-announcement"><span class="sr-only" data-selection-announcement></span></div>
         <div data-selection-empty>{{ notice('empty', 'Nothing selected', 'Select a scope, source or finding to inspect its reported evidence.') }}</div>
         {% if report %}
         {% for finding in report.raw.findings %}
         <article class="panel-content selection-detail" hidden data-detail-kind="finding" data-detail-id="{{ finding.id }}">
-          <h3>{{ finding.rule_id | label }}</h3>
+          <h3{% if is_static %} data-static-rule="{{ finding.rule_id }}"{% endif %}>{{ finding.rule_id | label }}</h3>
           <dl><dt>Scope</dt><dd><code>{{ finding.scope_id }}</code></dd><dt>Confidence</dt><dd>{{ finding.confidence | label }}</dd>
           <dt>Clause</dt><dd>{{ finding.fragment.clause or 'Unavailable' }}</dd><dt>Fragment precision</dt><dd>{{ finding.fragment.precision | label }}</dd></dl>
           <h4>Verification</h4><p>{{ finding.verification }}</p>
