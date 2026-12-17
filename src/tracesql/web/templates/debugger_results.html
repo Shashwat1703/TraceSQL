@@ -1,0 +1,56 @@
+{% from "components.html" import icon, tabs, tab_panel %}
+<section id="debug-result-workspace" data-result-workspace hidden aria-labelledby="debug-result-heading">
+  <header class="result-header">
+    <div>
+      <h2 id="debug-result-heading" tabindex="-1">Investigation Results</h2>
+      <p class="result-subtitle" data-result-context></p>
+    </div>
+    <div class="result-badges" data-result-badges></div>
+  </header>
+  <div class="result-notice" data-result-omissions hidden></div>
+  <div class="result-metrics" data-result-metrics></div>
+  <div class="result-grid">
+    <section class="panel result-source" aria-labelledby="result-source-title">
+      <header class="panel-header"><h2 id="result-source-title">{{ icon('console') }} SQL and Scope Explorer</h2></header>
+      <div class="result-scope-list" data-result-scopes aria-label="Query scopes"></div>
+      <div class="result-source-code" data-result-source tabindex="0" role="region" aria-label="Submitted SQL"></div>
+      <div class="result-source-footer">
+        <button type="button" class="button" data-result-jump>Go to SQL Editor</button>
+        <span data-result-location></span>
+      </div>
+    </section>
+    <section class="panel result-checkpoints" aria-labelledby="result-checkpoints-title">
+      <header class="panel-header"><h2 id="result-checkpoints-title">{{ icon('branch') }} Logical Checkpoint Explorer</h2></header>
+      <div data-result-pipeline hidden></div>
+      <div class="result-graph-tools" data-result-graph-tools>
+        <span>Inputs → dependent query</span>
+        <div class="graph-actions">
+          <button class="button" type="button" data-graph-action="out" aria-label="Zoom out of checkpoint graph">−</button>
+          <button class="button" type="button" data-graph-action="in" aria-label="Zoom in to checkpoint graph">+</button>
+          <button class="button" type="button" data-graph-action="fit">Fit</button>
+        </div>
+      </div>
+      <div class="graph-viewport result-graph" data-result-graph tabindex="0" role="region"
+           aria-label="Checkpoint dependency graph. Use arrow keys to pan." data-empty-message="No scope dependencies were supplied."></div>
+      <div class="result-stage-toolbar">
+        <h3>Logical Checkpoints</h3>
+        <label><span class="sr-only">Filter checkpoints by scope</span><select data-result-scope-filter></select></label>
+      </div>
+      <div class="result-stage-table" data-result-checkpoints tabindex="0" role="region" aria-label="Checkpoint table"></div>
+    </section>
+    <section class="panel result-selected" aria-label="Selected checkpoint details">
+      <header class="panel-header"><h2>{{ icon('layers') }} Selected Checkpoint Details</h2></header>
+      <div class="result-detail-scroll" data-result-detail tabindex="0" role="region" aria-label="Checkpoint evidence"></div>
+      <p class="sr-only" data-result-selection role="status"></p>
+    </section>
+    <section class="panel result-waterfall" data-result-waterfall aria-label="Contribution reconciliation waterfall" hidden></section>
+  </div>
+  <section class="panel result-evidence" aria-label="Report evidence">
+    {{ tabs('debug-evidence', [('baseline','Final Output'), ('keys','Business Keys'), ('grain','Business Grain'), ('contributions','Contributions'), ('predicates','Predicate Outcomes'), ('sql','Diagnostic SQL'), ('coverage','Coverage & Provenance')]) }}
+    {% for key in ['baseline', 'keys', 'grain', 'contributions', 'predicates', 'sql', 'coverage'] %}
+    {% call tab_panel('debug-evidence', key, loop.first) %}
+    <div class="result-evidence-content" data-result-evidence="{{ key }}"></div>
+    {% endcall %}
+    {% endfor %}
+  </section>
+</section>

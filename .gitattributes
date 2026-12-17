@@ -1,2 +1,6 @@
 # The embedded newline is part of a quoted field in the independent CSV oracle.
 tests/feasibility/fixtures/typed/edge.csv text eol=lf
+# Debugger examples are replayed against stored reports with exact byte provenance.
+examples/debugger/*.csv text eol=lf
+examples/debugger/*.json text eol=lf
+examples/debugger/*.sql text eol=lf

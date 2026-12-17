@@ -1,0 +1,30 @@
+{% macro tools(panel, label, expandable=true, expand_label=none, help=true) %}
+<span class="panel-controls">
+  {% if help %}<button class="button" type="button" data-help="{{ label }}" aria-label="{{ label }} help">?</button>{% endif %}
+  {% if expandable %}<button class="button" type="button" data-maximize="{{ panel }}" aria-label="{{ expand_label or ('Expand ' ~ label) }}">{{ expand_label or 'Expand' }}</button>{% endif %}
+  <button class="button" type="button" data-hide="{{ panel }}" aria-label="Hide {{ label }}">Hide</button>
+</span>
+{% endmacro %}
+{% macro graph_controls(empty="Analyze SQL to explore dependencies.") %}
+      <div class="graph-toolbar">
+        <span>Query → input it uses · Drag to pan</span>
+        <label>Orientation <select data-orientation><option value="LR">Horizontal</option><option value="TB">Vertical</option></select></label>
+        <div class="graph-actions">
+          <button class="button" type="button" data-graph-action="out" aria-label="Zoom out">−</button>
+          <button class="button" type="button" data-graph-action="in" aria-label="Zoom in">+</button>
+          <button class="button" type="button" data-graph-action="fit">Fit</button>
+        </div>
+      </div>
+      <div class="graph-viewport" data-graph data-empty-message="{{ empty }}" tabindex="0" role="region" aria-label="Dependency graph. Use arrow keys to pan."></div>
+      <p class="graph-legend">Root query · CTE · Catalog candidate · Nested scope · Unresolved input<br>Relationships use solid lines, dotted amber for unresolved inputs, dotted purple for correlation and teal for set branches.</p>
+{% endmacro %}
+{% macro layout_dialog() %}
+  <dialog id="layout" aria-labelledby="layout-title" class="workbench-dialog">
+    <h2 id="layout-title">Workspace Layout</h2>
+    <fieldset class="layout-visibility"><legend>Panel visibility</legend>
+      <div data-layout-options></div><button type="button" class="button" data-show-all>Show all panels</button>
+    </fieldset>
+    <fieldset class="layout-dimensions"><legend>Panel dimensions</legend><div data-layout-dimensions></div></fieldset>
+    <footer class="dialog-actions"><button class="button" type="button" data-layout-reset>Reset Layout</button><button class="button" type="button" data-close>Close</button></footer>
+  </dialog>
+{% endmacro %}

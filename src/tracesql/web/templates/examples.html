@@ -3,7 +3,7 @@
 {% block content %}
 <div class="content interior">
   <header class="page-heading"><div class="eyebrow">{{ icon('layers', 15) }} Fixture library</div><h1>Example Library</h1>
-    <p>Open a published synthetic report in the SQL Static Analysis workbench.</p></header>
+    <p>Explore synthetic SQL investigations in SQL Static Analysis and Data Debugger.</p></header>
   <div class="example-grid">
     {% for slug, item in fixtures.items() %}
     {% set report = reports[slug] %}
@@ -12,6 +12,15 @@
         <h2>{{ item[0] }}</h2><p>{{ item[1] }}</p>
         {% if report.sql_excerpt %}<pre><code>{{ report.sql_excerpt }}</code></pre>{% else %}<div class="example-gap"><code>{{ report.gaps[0].code }}</code></div>{% endif %}
         <a class="button" href="{{ url_for('static_xray').include_query_params(fixture=slug) }}">Open fixture preview {{ icon('arrow') }}</a>
+      </div>
+    </article>
+    {% endfor %}
+    {% for slug, item in debugger_examples.items() %}
+    <article class="example-card panel">
+      <div class="example-content"><div class="example-top"><span class="kind">Data Debugger · {{ item[1] }}</span></div>
+        <h2>{{ item[0] }}</h2>
+        <p>{{ 'Trace how filters and JOINs change a synthetic ledger through six CTEs.' if slug == 'enterprise' else 'Investigate why a missing key and a repeated key can leave the JOIN row count unchanged.' }}</p>
+        <a class="button" href="{{ url_for('debugger').include_query_params(example=slug) }}">{{ 'Load investigation' if mode == 'local' else 'Open stored report' }} {{ icon('arrow') }}</a>
       </div>
     </article>
     {% endfor %}

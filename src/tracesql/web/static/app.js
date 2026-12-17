@@ -24,6 +24,7 @@ for (const tablist of document.querySelectorAll("[data-tabs]")) {
       tab.tabIndex = active ? 0 : -1;
       document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
     }
+    tablist.dispatchEvent(new CustomEvent("tracesql:tabchange", { detail: selected }));
   }
 
   for (const [index, tab] of tabs.entries()) {

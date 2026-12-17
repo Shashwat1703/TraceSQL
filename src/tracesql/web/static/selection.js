@@ -19,9 +19,9 @@ export function createSelection(workbench) {
 // Returns half-open UTF-16 offsets in the normalized buffer, or null for an unverified excerpt.
 export const normalizedSource = buffer => buffer.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
 
-export function sourceRange(buffer, fragment, { allowEmpty = false } = {}) {
+export function sourceRange(buffer, fragment, { allowEmpty = false, raw = false } = {}) {
   if (!fragment || !Number.isInteger(fragment.start) || !Number.isInteger(fragment.end)) return null;
-  const normalized = normalizedSource(buffer);
+  const normalized = raw ? buffer : normalizedSource(buffer);
   const points = Array.from(normalized);
   const { start, end, sql } = fragment;
   if (start < 0 || end < start || (!allowEmpty && end === start) || end > points.length) return null;

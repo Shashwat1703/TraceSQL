@@ -1,16 +1,17 @@
-import { EditorState, EditorView, HighlightStyle, MySQL, defaultKeymap, drawSelection,
-  highlightActiveLine, history, historyKeymap, keymap, lineNumbers, openSearchPanel, searchKeymap,
-  sql, syntaxHighlighting, tags } from "./vendor/workbench.js";
+import { dependencyTable } from "./dependency-table.js";
+import { downloadReport } from "./download-report.js";
+import { EditorView } from "./vendor/workbench.js";
+import { workbenchEditor } from "./workbench-editor.js";
+import { investigationRevision } from "./investigation-revision.js";
 import { createSelection, sourceRange } from "./selection.js";
 import { dependencyGraph } from "./dependency-graph.js";
 import { el, findingCard, miniTable, option, showCoverage, showSelected, showStructure,
   staticModel, words } from "./static-report.js";
 import { diagnosticLabels, diagnosticRange, matchesSource, reportDiagnostics,
-  setSqlDiagnostics, sqlDiagnostics } from "./sql-diagnostics.js";
+  setSqlDiagnostics } from "./sql-diagnostics.js";
 
 import { classifications, findingTitle, gapText, glossary, help, technicalTitle } from "./static-language.js";
 import { workbenchLayout } from "./workbench-layout.js";
-import { editorSearch } from "./editor-search.js";
 
 const workbench = document.querySelector("[data-live]");
 const find = selector => workbench.querySelector(selector);
@@ -24,12 +25,11 @@ const scopeSearch = find("#scope-search");
 const findings = find("[data-findings]");
 const filters = [...workbench.querySelectorAll("[data-filter]")];
 const selection = createSelection(workbench);
-const graph = dependencyGraph(find("[data-graph]"), item => pick(item.id));
+const graph = dependencyGraph(find("[data-graph]"), item => pick(item.id), workbench);
 let model = null;
 let raw = null;
 let submittedRevision = -1;
-let revision = 0;
-let active = null;
+const requests = investigationRevision();
 let lastError = null;
 let exampleRequest = 0;
 let showHistory = false;
@@ -45,28 +45,9 @@ const layout = workbenchLayout(workbench, {
   graph.select(selection.current?.scopeId);
 });
 
-const highlighting = HighlightStyle.define([
-  { tag: tags.keyword, class: "sql-keyword" },
-  { tag: [tags.string, tags.special(tags.string)], class: "sql-string" },
-  { tag: [tags.number, tags.bool, tags.null], class: "sql-number" },
-  { tag: tags.comment, class: "sql-comment" },
-  { tag: [tags.operator, tags.punctuation], class: "sql-operator" },
-]);
-const extensions = [
-    EditorView.cspNonce.of(workbench.dataset.editorNonce), lineNumbers(), drawSelection(),
-    highlightActiveLine(), history(), editorSearch(), keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
-    sql({ dialect: MySQL }), syntaxHighlighting(highlighting), sqlDiagnostics,
-    EditorView.contentAttributes.of({ "aria-label": "Databricks SQL", spellcheck: "false" }),
-    EditorView.updateListener.of(update => { if (update.docChanged) edited(); }),
-    EditorView.domEventHandlers({ click: (event, view) => {
-      if (view.state.selection.main.empty) selectAt(view.posAtCoords(event));
-    } }),
-    EditorState.allowMultipleSelections.of(false),
-];
-const editor = new EditorView({ parent: find("[data-editor]"), extensions });
-
-const buffer = () => editor.state.doc.toString();
-const stale = () => Boolean(model && submittedRevision !== revision);
+const sqlEditor = workbenchEditor(workbench, layout, { label: "Databricks SQL", onEdit: edited, onSelect: selectAt });
+const { editor, buffer, setSource } = sqlEditor;
+const stale = () => requests.stale(model && { revision: submittedRevision });
 
 function renderState() {
   const ready = Boolean(buffer().trim());
@@ -79,7 +60,7 @@ function renderState() {
   };
   let code = ready ? "ready" : "empty";
   let message = ready ? "Ready to analyze Databricks SQL." : "Enter SQL or load an example.";
-  if (active) [code, message] = ["analyzing", stale() ? "Analyzing. Previous results are stale." : "Analyzing submitted SQL."];
+  if (requests.active) [code, message] = ["analyzing", stale() ? "Analyzing. Previous results are stale." : "Analyzing submitted SQL."];
   else if (lastError) [code, message] = [lastError.status, lastError.message + (stale() ? " Previous results are stale." : "")];
   else if (stale()) [code, message] = ["stale", "SQL or grain changed. Run a new analysis to view current results."];
   else if (model) {
@@ -92,7 +73,7 @@ function renderState() {
   find("[data-message]").textContent = message;
   const lines = editor.state.doc.lines - Number(buffer().endsWith("\n"));
   find("[data-lines]").textContent = `${lines} ${lines === 1 ? "line" : "lines"}`;
-  analyze.disabled = !ready || Boolean(active);
+  analyze.disabled = !ready || Boolean(requests.active);
   exportButton.disabled = raw === null || (stale() && !showHistory);
   find("[data-history-actions]").hidden = !stale();
   const count = find("[data-finding-count]");
@@ -114,8 +95,7 @@ function renderState() {
 }
 
 function edited() {
-  revision++;
-  active = null;
+  requests.invalidate();
   if (stale() && !wasStale) {
     showHistory = false;
     const notice = find("[data-stale-notice]");
@@ -131,27 +111,22 @@ function edited() {
   if (selection.current) renderSelection(false);
 }
 
-function setSource(text) {
-  editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: text }, selection: { anchor: 0 } });
-  editor.scrollDOM.scrollTo(0, 0);
-}
-
 example.addEventListener("change", async () => {
   if (!example.value) return;
   const order = ++exampleRequest;
-  const started = revision;
+  const started = requests.value;
   try {
     const response = await fetch(example.value);
     if (!response.ok) throw new Error("Example unavailable");
     const text = await response.text();
-    if (order !== exampleRequest || revision !== started) return;
+    if (order !== exampleRequest || requests.value !== started) return;
     showHistory = false;
     setSource(text);
     grain.value = "";
     edited();
     editor.focus();
   } catch {
-    if (order !== exampleRequest || revision !== started) return;
+    if (order !== exampleRequest || requests.value !== started) return;
     lastError = { status: "failed", message: "The registered example could not be loaded." };
     renderState();
   } finally {
@@ -163,32 +138,17 @@ grain.addEventListener("input", () => {
   edited();
 });
 find("[data-clear]").addEventListener("click", () => {
-  if (buffer() || grain.value || model || active) openDialog("clear-confirmation", find("[data-clear]"));
+  if (buffer() || grain.value || model || requests.active) openDialog("clear-confirmation", find("[data-clear]"));
 });
 find("[data-confirm-clear]").addEventListener("click", clearWorkspace);
 find("[data-history]").addEventListener("click", () => {
   showHistory = !showHistory;
   renderState();
 });
-function openFind() {
-  layout.reveal("editor");
-  openSearchPanel(editor);
-}
-find("[data-find]").addEventListener("click", openFind);
-find("[data-copy]").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(buffer());
-    location.textContent = "SQL copied.";
-  } catch {
-    location.textContent = "Clipboard unavailable. Select SQL and use your browser’s copy command.";
-  }
-});
-
 analyze.addEventListener("click", async () => {
-  if (active || !buffer().trim()) return;
-  const request = { revision };
+  if (requests.active || !buffer().trim()) return;
+  const request = requests.begin("analyze");
   const payload = { sql: buffer(), expected_grain: grain.value.trim() ? grain.value.split(",").map(name => name.trim()) : null };
-  active = request;
   lastError = null;
   renderState();
   try {
@@ -196,7 +156,7 @@ analyze.addEventListener("click", async () => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     });
     const serialized = await response.text();
-    if (active !== request || request.revision !== revision) return;
+    if (!requests.current(request)) return;
     const report = JSON.parse(serialized);
     if (report.error) {
       lastError = { status: response.status < 500 ? "rejected" : "failed", message: report.error.message };
@@ -204,7 +164,7 @@ analyze.addEventListener("click", async () => {
       const diagnostics = reportDiagnostics(report);
       const verifiedSource = diagnostics.some(item => item.fragment) &&
         await matchesSource(payload.sql, report.provenance.input_sha256);
-      if (active !== request || request.revision !== revision || payload.sql !== buffer()) return;
+      if (!requests.current(request) || payload.sql !== buffer()) return;
       const located = diagnostics.map(diagnostic => ({ diagnostic,
         range: verifiedSource ? diagnosticRange(payload.sql, diagnostic) : null }));
       model = staticModel(report);
@@ -214,17 +174,16 @@ analyze.addEventListener("click", async () => {
       showHistory = false;
       find("[data-stale-notice]").hidden = true;
       clearTimeout(staleTimer);
-      editor.dispatch({ effects: setSqlDiagnostics.of(located.filter(({ range }) =>
-        range && range.precision !== "statement").map(({ diagnostic, range }) => ({ diagnostic, ...range }))) });
+      sqlEditor.mark(located);
       renderReport(located);
     } else {
       throw new Error("Unexpected response");
     }
   } catch {
-    if (active === request) lastError = { status: "failed", message: "Analysis could not be loaded. Try again." };
+    if (requests.current(request)) lastError = { status: "failed", message: "Analysis could not be loaded. Try again." };
   } finally {
-    if (active === request) {
-      active = null;
+    if (requests.current(request)) {
+      requests.finish(request);
       renderState();
     }
   }
@@ -232,12 +191,7 @@ analyze.addEventListener("click", async () => {
 
 exportButton.addEventListener("click", () => {
   if (exportButton.disabled) return;
-  const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
-  const link = el("a");
-  link.href = url;
-  link.download = `tracesql-static-${stale() ? "stale-" : ""}${model.report.provenance.input_sha256?.slice(0, 12) || model.report.status}.json`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadReport(raw, `tracesql-static-${stale() ? "stale-" : ""}${model.report.provenance.input_sha256?.slice(0, 12) || model.report.status}.json`);
 });
 
 function pick(id, navigate = true) {
@@ -443,42 +397,9 @@ function renderReport(diagnostics) {
   if (report.findings.length) pick(report.findings[0].id, false);
 }
 
-const relationshipLabels = { reads_relation: "Source Table", reads_scope: "Query Reference",
-  uses_subquery: "Subquery", uses_set_operand: "Set Operation Branch",
-  correlates_to: "Correlated Reference", unresolved_input: "Unresolved Input" };
-
 function renderEdges() {
   if (!model) return;
-  const query = find("[data-edge-search]").value.trim().toLowerCase();
-  const groups = new Map();
-  for (const edge of model.edges) {
-    const source = model.items.get(edge.source_id);
-    const target = model.items.get(edge.target_id);
-    const relation = relationshipLabels[edge.kind] || words(edge.kind);
-    if (![source.label, source.id, target.label, target.id, relation].some(value => value.toLowerCase().includes(query))) continue;
-    if (!groups.has(source.id)) groups.set(source.id, new Map());
-    const group = groups.get(source.id);
-    if (!group.has(relation)) group.set(relation, []);
-    const button = option(target);
-    button.dataset.dependencyEdge = JSON.stringify([edge.source_id, edge.kind, edge.target_id, edge.alias]);
-    group.get(relation).push(button);
-  }
-  const result = miniTable(["Query / CTE", "Dependency Type", "Depends On"], []);
-  const body = result.tBodies[0];
-  for (const [id, relationships] of groups) {
-    for (const [index, [type, targets]] of [...relationships].entries()) {
-      const row = body.insertRow();
-      if (!index) {
-        const origin = el("th");
-        origin.rowSpan = relationships.size;
-        origin.append(option(model.items.get(id)));
-        row.append(origin);
-      }
-      row.insertCell().textContent = type;
-      row.insertCell().append(...targets);
-    }
-  }
-  table.replaceChildren(result);
+  table.replaceChildren(dependencyTable(model, find("[data-edge-search]").value, option));
   reflectSelection();
 }
 find("[data-edge-search]").addEventListener("input", renderEdges);
@@ -540,9 +461,9 @@ find("[data-jump]").addEventListener("click", () => {
 });
 
 function clearWorkspace() {
-  revision++;
+  requests.invalidate();
   exampleRequest++;
-  active = model = raw = lastError = null;
+  model = raw = lastError = null;
   submittedRevision = -1;
   showHistory = wasStale = false;
   applied = {};
@@ -561,24 +482,11 @@ function clearWorkspace() {
   graph.render([], [], layout.orientation);
   selection.set(null);
   for (const dialog of workbench.querySelectorAll("dialog[open]")) dialog.close();
-  editor.setState(EditorState.create({ extensions }));
+  sqlEditor.reset();
   location.textContent = "Enter SQL or load an example.";
   renderState();
   editor.focus();
 }
 
-for (const button of workbench.querySelectorAll("[data-graph-action]")) {
-  button.addEventListener("click", () => {
-    const action = button.dataset.graphAction;
-    if (action === "fit") graph.fit();
-    else graph.zoom(action === "in" ? .8 : 1.25);
-  });
-}
-workbench.addEventListener("keydown", event => {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "f" ||
-      layout.expandedPanel !== "dependencies" || event.target.closest("dialog")) return;
-  event.preventDefault();
-  openFind();
-}, true);
 graph.render([], []);
 renderState();

@@ -10,8 +10,10 @@ function svgElement(name, attributes = {}) {
   return element;
 }
 
-export function dependencyGraph(viewport, onSelect) {
-  const svg = svgElement("svg", { role: "group", "aria-label": "Logical SQL dependencies" });
+export function dependencyGraph(viewport, onSelect, workbench, {
+  label = "Logical SQL dependencies", markerId = "live-graph-arrow", forward = false,
+} = {}) {
+  const svg = svgElement("svg", { role: "group", "aria-label": label });
   viewport.append(svg);
   let frame = null;
   let bounds = null;
@@ -34,8 +36,8 @@ export function dependencyGraph(viewport, onSelect) {
       Math.max(0, Math.min(total - size, (root ?? size / 2) - size / 2));
     const vertical = viewport.dataset.orientation === "TB";
     frame = {
-      x: across(bounds.w, w, vertical ? rootNode?.x : null),
-      y: across(bounds.h, h, vertical ? null : rootNode?.y),
+      x: across(bounds.w, w, vertical ? rootNode?.x : forward ? w / 2 : null),
+      y: across(bounds.h, h, vertical ? (forward ? h / 2 : null) : rootNode?.y),
       w, h,
     };
     paint();
@@ -80,6 +82,13 @@ export function dependencyGraph(viewport, onSelect) {
     pan(...direction);
   });
   new ResizeObserver(() => fit(.68)).observe(viewport);
+  for (const button of workbench.querySelectorAll("[data-graph-action]")) {
+    button.addEventListener("click", () => {
+      const action = button.dataset.graphAction;
+      if (action === "fit") fit();
+      else zoom(action === "in" ? .8 : 1.25);
+    });
+  }
 
   function render(items, edges, orientation = "LR") {
     viewport.dataset.orientation = orientation;
@@ -98,7 +107,7 @@ export function dependencyGraph(viewport, onSelect) {
     for (const [index, edge] of edges.entries()) graph.setEdge(edge.source_id, edge.target_id, {}, String(index));
     dagre.layout(graph);
 
-    const marker = svgElement("marker", { id: "live-graph-arrow", viewBox: "0 0 10 10",
+    const marker = svgElement("marker", { id: markerId, class: "graph-arrow", viewBox: "0 0 10 10",
       refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" });
     marker.append(svgElement("path", { d: "M0,0 L10,5 L0,10 z" }));
     const defs = svgElement("defs");
@@ -109,7 +118,7 @@ export function dependencyGraph(viewport, onSelect) {
       const path = svgElement("polyline", { class: `graph-edge edge-${edge.kind}`,
         points: graph.edge(id).points.map(({ x, y }) => `${x},${y}`).join(" "),
         "data-source": edge.source_id, "data-target": edge.target_id, "data-kind": edge.kind,
-        "marker-end": "url(#live-graph-arrow)" });
+        "marker-end": `url(#${markerId})` });
       svg.append(path);
       paths.push({ edge, path });
     }
@@ -120,12 +129,13 @@ export function dependencyGraph(viewport, onSelect) {
         "data-node-id": item.id, tabindex: 0, "aria-label": `${item.label}, ${item.description}`, "aria-pressed": "false",
         transform: `translate(${x - WIDTH / 2},${y - HEIGHT / 2})` });
       const title = svgElement("title");
-      title.textContent = `${item.label} · ${item.id}`;
+      title.textContent = `${item.label} · ${item.description} · ${item.id}`;
       if (item.data?.parent_id) {
         group.setAttribute("data-parent-id", item.data.parent_id);
         title.textContent += ` · Parent ${item.data.parent_id}`;
       }
       if (item.unresolved) group.setAttribute("data-unresolved", "");
+      if (item.tone) group.dataset.tone = item.tone;
       const caption = svgElement("text", { x: 10, y: 15, class: "graph-caption" });
       caption.textContent = item.description;
       const name = svgElement("text", { x: 10, y: 32, class: "graph-name" });

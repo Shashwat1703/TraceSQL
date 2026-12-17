@@ -50,3 +50,6 @@ T001 through T004-B are owner-reported. The foundation has been pushed. T007 Und
 | T012-B-S-F3 | Remediate R3-01 through R3-03 | Corrected locally, pending focused independent verification. [Remediation evidence](evidence/t012-b-s-f3-review-remediation.md). |
 | T012-B-S-UI | Static SQL editor syntax diagnostics and P-25 through P-29 | Implemented locally for owner review. Further syntax remediation is deferred by the owner. [Frontend evidence and captures](evidence/t012-b-s-ui.md). |
 | T012-B-C | Development checkpoint | Owner acceptance deferred. F3 independent verification and further syntax remediation remain pending. [Checkpoint record](evidence/t012-b-checkpoint.md). |
+| T013-A | Data Debugger frontend foundation | Development checkpoint. Owner acceptance deferred. [Verification and screenshots](evidence/t013-a-debugger-frontend.md). |
+| T013-B | Data Debugger result visualizations | Development checkpoint. Owner acceptance deferred. [Result evidence and screenshots](evidence/t013-b-debugger-results.md). |
+| T013-C | Data Debugger development checkpoint | Authorized checkpoint with deferred owner acceptance. [Checkpoint record](evidence/t013-checkpoint.md). |

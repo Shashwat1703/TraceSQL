@@ -29,6 +29,10 @@ The owner generally accepted T012-B-F after a browser cache bypass. T012-B-S cor
 
 T012-B is a development checkpoint with owner acceptance deferred and F3 independent verification pending. Review the documented syntax coverage limits before any release decision. [Checkpoint record](evidence/t012-b-checkpoint.md)
 
+T013-A adds the local Data Debugger workspace, typed CSV setup and execution through existing v1.1, v1.2 and v1.3 report adapters. Public demo mode serves stored synthetic reports. T013-B adds result visualization for both modes. Owner review remains pending. [Workflow](docs/guides/data-debugger.md) · [Workspace evidence](evidence/t013-a-debugger-frontend.md) · [Result evidence](evidence/t013-b-debugger-results.md)
+
+T013-C closes the development checkpoint with owner acceptance deferred. Review the [checkpoint record](evidence/t013-checkpoint.md) for verification and remaining release limitations.
+
 ## Evidence policy
 
 Use the three evidence levels in [EVIDENCE_PACK.md](EVIDENCE_PACK.md). Prefer commits, pull requests, test results, workflow records, and original session evidence. Mark earlier setup as owner-reported and keep recommended model settings separate from confirmed actual settings. Preserve selected screenshots when useful. Exclude confidential SQL, datasets, credentials, and machine-specific paths.

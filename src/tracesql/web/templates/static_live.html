@@ -1,12 +1,6 @@
 {% extends "base.html" %}
 {% from "components.html" import icon, panel, tabs, tab_panel %}
-{% macro tools(panel, label, expandable=true, expand_label=none) %}
-<span class="panel-controls">
-  <button class="button" type="button" data-help="{{ label }}" aria-label="{{ label }} help">?</button>
-  {% if expandable %}<button class="button" type="button" data-maximize="{{ panel }}" aria-label="{{ expand_label or ('Expand ' ~ label) }}">{{ expand_label or 'Expand' }}</button>{% endif %}
-  <button class="button" type="button" data-hide="{{ panel }}" aria-label="Hide {{ label }}">Hide</button>
-</span>
-{% endmacro %}
+{% from "workbench_controls.html" import tools, graph_controls, layout_dialog %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('assets', path='static-live.css') }}">
 <link rel="stylesheet" href="{{ url_for('assets', path='sql-diagnostics.css') }}">
@@ -69,17 +63,7 @@
       <header class="panel-header"><h2>Dependency Explorer</h2>{{ tools("dependencies", "Dependency Explorer", expand_label="Expand graph") }}</header>
       {{ tabs('live-evidence', [('graph', 'Graph'), ('table', 'Dependency Table'), ('coverage', 'Coverage'), ('provenance', 'Provenance'), ('json', 'Report JSON')]) }}
       {% call tab_panel('live-evidence', 'graph', true) %}
-      <div class="graph-toolbar">
-        <span>Query → input it uses · Drag to pan</span>
-        <label>Orientation <select data-orientation><option value="LR">Horizontal</option><option value="TB">Vertical</option></select></label>
-        <div class="graph-actions">
-          <button class="button" type="button" data-graph-action="out" aria-label="Zoom out">−</button>
-          <button class="button" type="button" data-graph-action="in" aria-label="Zoom in">+</button>
-          <button class="button" type="button" data-graph-action="fit">Fit</button>
-        </div>
-      </div>
-      <div class="graph-viewport" data-graph tabindex="0" role="region" aria-label="Dependency graph. Use arrow keys to pan."></div>
-      <p class="graph-legend">Root query · CTE · Catalog candidate · Nested scope · Unresolved input<br>Relationships use solid lines, dotted amber for unresolved inputs, dotted purple for correlation and teal for set branches.</p>
+      {{ graph_controls() }}
       {% endcall %}
       {% call tab_panel('live-evidence', 'table') %}
       <label class="table-search">Search dependencies <input class="field" data-edge-search type="search"></label>
@@ -121,14 +105,7 @@
       </section>
     </div>
   </div>
-  <dialog id="layout" aria-labelledby="layout-title" class="workbench-dialog">
-    <h2 id="layout-title">Workspace Layout</h2>
-    <fieldset class="layout-visibility"><legend>Panel visibility</legend>
-      <div data-layout-options></div><button type="button" class="button" data-show-all>Show all panels</button>
-    </fieldset>
-    <fieldset class="layout-dimensions"><legend>Panel dimensions</legend><div data-layout-dimensions></div></fieldset>
-    <footer class="dialog-actions"><button class="button" type="button" data-layout-reset>Reset Layout</button><button class="button" type="button" data-close>Close</button></footer>
-  </dialog>
+  {{ layout_dialog() }}
   <dialog id="help" aria-labelledby="help-title" class="workbench-dialog">
     <h2 id="help-title"></h2><p data-help-intro></p>
     <details><summary>Workbench glossary</summary><dl data-glossary></dl></details>

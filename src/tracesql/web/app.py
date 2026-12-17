@@ -8,12 +8,13 @@ from secrets import token_urlsafe
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from .reports import adapt_report, label, state
 from .static_api import analyze_request
+from .debugger_examples import DIRECTORY as DEBUGGER_FIXTURES, EXAMPLES as DEBUGGER_EXAMPLES, read_example
 
 HERE = Path(__file__).resolve().parent
 GITHUB = "https://github.com/Shashwat1703/TraceSQL"
@@ -110,17 +111,49 @@ def create_app(mode=None):
         return (directory / "parcel_scorecard.sql").read_text(encoding="utf-8")
 
     if mode == "local":
+        from .debugger_api import discover_request, inspect_request, run_request, validate_request
+
         app.post("/api/static-xray/analyze")(analyze_request)
+        app.post("/api/data-debugger/discover")(discover_request)
+        app.post("/api/data-debugger/inspect")(inspect_request)
+        app.post("/api/data-debugger/validate")(validate_request)
+        app.post("/api/data-debugger/run")(run_request)
 
     @app.get("/data-debugger")
-    async def debugger(request: Request):
-        return render(request, "workbench.html", "debugger", "Data Debugger",
-                      fixture=None, report=None)
+    async def debugger(request: Request, example: str | None = None):
+        from .debugger_api import CSV_LIMITS, PLANNER_LIMITS
+
+        if example is not None and example not in DEBUGGER_EXAMPLES:
+            raise HTTPException(404, "Unknown debugger example")
+        request.state.editor_nonce = token_urlsafe(24)
+        return render(request, "debugger.html", "debugger", "Data Debugger",
+                      editor_nonce=request.state.editor_nonce, example=example,
+                      debugger_examples=DEBUGGER_EXAMPLES, csv=CSV_LIMITS, planner=PLANNER_LIMITS)
+
+    @app.get("/data-debugger/examples/{slug}")
+    def debugger_example(slug: str):
+        from .debugger_api import inspect_uploads, outline
+
+        if slug not in DEBUGGER_EXAMPLES:
+            raise HTTPException(404, "Unknown debugger example")
+        example = read_example(slug)
+        example["title"] = DEBUGGER_EXAMPLES[slug][0]
+        example["preview"] = inspect_uploads({"files": example["files"]})["files"]
+        if mode == "public-demo":
+            example.pop("files")
+            example["outline"], _ = outline(example["sql"], example["profile"])
+        return example
+
+    @app.get("/data-debugger/examples/{slug}/report")
+    def debugger_example_report(slug: str):
+        if slug not in DEBUGGER_EXAMPLES:
+            raise HTTPException(404, "Unknown debugger example")
+        return Response((DEBUGGER_FIXTURES / f"{slug}.json").read_bytes(), media_type="application/json")
 
     @app.get("/examples")
     async def examples(request: Request):
         return render(request, "examples.html", "examples", "Example Library",
-                      reports={slug: read_fixture(slug) for slug in FIXTURES})
+                      reports={slug: read_fixture(slug) for slug in FIXTURES}, debugger_examples=DEBUGGER_EXAMPLES)
 
     @app.get("/documentation")
     async def documentation(request: Request):

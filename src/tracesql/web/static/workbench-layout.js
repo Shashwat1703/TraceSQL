@@ -1,14 +1,18 @@
 import { el } from "./static-report.js";
 
-export function workbenchLayout(root, names, onOrientation) {
-  const key = "tracesql.static.layout.v1";
-  const limits = {
+export function workbenchLayout(root, names, onOrientation, config = {}) {
+  const key = config.key ?? "tracesql.static.layout.v1";
+  const limits = config.limits ?? {
     left: [17, 12, 27, "Structure width"],
     right: [27, 20, 39, "Findings and details width"],
     editor: [54, 35, 75, "Editor height"],
     findings: [54, 30, 75, "Analysis Findings height"],
   };
   const panelIds = Object.keys(names);
+  const slots = config.slots ?? {
+    left: "structure", centerTop: "editor", centerBottom: "dependencies",
+    rightTop: "findings", rightBottom: "details",
+  };
   const defaults = { hidden: [], orientation: "LR",
     ...Object.fromEntries(Object.entries(limits).map(([id, [value]]) => [id, value])) };
   let state = { ...defaults };
@@ -107,13 +111,13 @@ export function workbenchLayout(root, names, onOrientation) {
   }
   function apply(persist = true) {
     const shown = id => !state.hidden.includes(id);
-    const center = shown("editor") || shown("dependencies");
-    const right = shown("findings") || shown("details");
+    const center = shown(slots.centerTop) || shown(slots.centerBottom);
+    const right = shown(slots.rightTop) || shown(slots.rightBottom);
     const resizable = {
-      left: !compact.matches && shown("structure") && center,
-      right: !compact.matches && right && (center || shown("structure")),
-      editor: shown("editor") && shown("dependencies"),
-      findings: shown("findings") && shown("details"),
+      left: !compact.matches && shown(slots.left) && center,
+      right: !compact.matches && right && (center || shown(slots.left)),
+      editor: shown(slots.centerTop) && shown(slots.centerBottom),
+      findings: shown(slots.rightTop) && shown(slots.rightBottom),
     };
     grid.querySelector(".live-center").hidden = !center;
     grid.querySelector(".live-right").hidden = !right;

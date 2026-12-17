@@ -118,7 +118,7 @@
 .graph-table { padding: var(--s1) var(--s2); font-size: 12px; }
 .graph-table > div { overflow: auto; }
 .graph-edge { fill: none; stroke: #75859d; stroke-width: 1.4; }
-#live-graph-arrow path { fill: #8498b5; }
+.graph-arrow path { fill: #8498b5; }
 .graph-edge.edge-unresolved_input { stroke: #e2a848; stroke-dasharray: 4 3; }
 .graph-edge.edge-correlates_to { stroke: #c9aafd; stroke-dasharray: 5 3; }
 .graph-edge.edge-uses_set_operand { stroke: #56c6ad; }

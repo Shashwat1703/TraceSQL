@@ -2,6 +2,8 @@
 
 ## Lifecycle Coverage and Depth (30 points)
 
+[T013-C development checkpoint](evidence/t013-checkpoint.md) records the T013-A and T013-B verification, deferred owner acceptance and remaining limits.
+
 Only official stage work counts toward lifecycle coverage. Preliminary environment and repository setup is recorded in the [daily log](evidence/daily-log.md).
 
 ### Understand
@@ -73,6 +75,8 @@ Use the [model log](evidence/model-log.md) to record recommendations and confirm
 ## Working Result and Engineering Craft (15 points)
 
 Static SQL X-Ray runs locally from the production package. [CLI examples and verification](evidence/t010-a-build.md). [Typed-file feasibility](evidence/t009-c-typed-files.md) links the regression output, exact diagnostic comparisons and the partial-extract control. [Containment feasibility](evidence/t009-d-containment.md) records local worker checks, the Profile B recommendation and the outstanding host gates.
+
+Data Debugger supports live trusted-local CSV investigations and stored public synthetic reports. T013-A records engine-report parity and shared interaction regressions. T013-B records the CTE explorer, comparator waterfall, and visible partial evidence with three viewport captures. [Workspace evidence](evidence/t013-a-debugger-frontend.md) · [Result evidence](evidence/t013-b-debugger-results.md)
 
 ## Problem Worth Solving and Originality (10 points)
 

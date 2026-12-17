@@ -17,11 +17,13 @@ python -m pip install -e ".[web]"
 tracesql-web --port 8000
 ```
 
-Open [the local workbench](http://127.0.0.1:8000). The launcher binds to loopback. In SQL Static Analysis, enter Databricks SQL or load a registered example such as the parcel scorecard. Analyze SQL to inspect structure, dependencies, findings, and coverage, or export the report JSON. The Example Library opens separate stored report previews. The Data Debugger currently shows the shared workspace and its unavailable dataset and diagnostic controls.
+Open the local workbench and choose SQL Static Analysis or Data Debugger. Static Analysis accepts Databricks SQL and includes the parcel scorecard example. Use Analyze SQL to inspect dependencies, findings and coverage or to export the report. [Local workbench](http://127.0.0.1:8000)
+
+In Data Debugger, select a synthetic example or enter one supported DuckDB SELECT. Choose or drop CSV files, map each file to a detected source, and declare each column type, the NULL marker and population completeness. Select the diagnostic profile and any key, output grain or reference it supports. Choose **Validate Configuration**, then **Run Diagnostics**. [Data Debugger workflow and limits](docs/guides/data-debugger.md)
 
 Run the frontend suite in an installed Microsoft Edge browser with Playwright by setting `TRACESQL_TEST_BROWSER=msedge` in the process environment. GitHub Actions selects Playwright-managed Chromium with `TRACESQL_TEST_BROWSER=chromium` and provisions it using `python -m playwright install chromium`.
 
-Set `TRACESQL_WEB_MODE=public-demo` in the process environment before startup to verify the public-demo indicator and fixture-only configuration. Live SQL Static Analysis analysis is available in the trusted local configuration. The local launcher also binds the public-demo configuration to loopback.
+Set `TRACESQL_WEB_MODE=public-demo` before startup to open stored synthetic reports in both workspaces. The launcher binds both modes to loopback. Local mode enables analysis, CSV uploads and Data Debugger execution.
 
 The web package serves the pinned editor and graph bundle locally. To rebuild it, run `npm ci` then `npm run build` in [frontend](frontend). Python installation and browser startup use the prebuilt bundle. [Bundle licenses](src/tracesql/web/static/vendor/LICENSES.txt)
 

@@ -40,31 +40,37 @@ def error(status, code, message):
 
 
 async def analyze_request(request: Request):
-    if not local_origin(request):
-        return error(403, "local_origin_required", "Open the loopback workbench to submit an investigation.")
-    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
-        return error(415, "json_required", "Send the investigation as JSON.")
-
-    envelope_error = error(413, "request_body_limit", "The request exceeds the HTTP input budget.")
-    length = request.headers.get("content-length")
-    if length is not None:
-        if not length.isascii() or not length.isdecimal():
-            return error(400, "invalid_content_length", "The request length is invalid.")
-        if len(length) > len(str(BODY_LIMIT)) or int(length) > BODY_LIMIT:
-            return envelope_error
-    body = bytearray()
-    try:
-        async for chunk in request.stream():
-            if len(body) + len(chunk) > BODY_LIMIT:
-                return envelope_error
-            body.extend(chunk)
-        submitted = json.loads(body.decode("utf-8"))
-    except (ValueError, RecursionError, ClientDisconnect):
-        return error(400, "invalid_json", "Send a valid UTF-8 JSON object.")
-
+    submitted, failure = await local_json(request, BODY_LIMIT)
+    if failure is not None:
+        return failure
     if (not isinstance(submitted, dict) or submitted.keys() - {"sql", "expected_grain"}
             or not isinstance(submitted.get("sql"), str)):
         return error(422, "invalid_request", "Provide SQL text and an optional expected_grain array.")
     # The engine validates UTF-8 SQL bytes and grain syntax and emits canonical rejections.
     report = await run_in_threadpool(analyze, submitted["sql"], expected_grain=submitted.get("expected_grain"))
     return Response(report.to_json(), media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+async def local_json(request, body_limit):
+    if not local_origin(request):
+        return None, error(403, "local_origin_required", "Open the loopback workbench to submit an investigation.")
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
+        return None, error(415, "json_required", "Send the investigation as JSON.")
+
+    envelope_error = error(413, "request_body_limit", "The request exceeds the HTTP input budget.")
+    length = request.headers.get("content-length")
+    if length is not None:
+        if not length.isascii() or not length.isdecimal():
+            return None, error(400, "invalid_content_length", "The request length is invalid.")
+        if len(length) > len(str(body_limit)) or int(length) > body_limit:
+            return None, envelope_error
+    body = bytearray()
+    try:
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > body_limit:
+                return None, envelope_error
+            body.extend(chunk)
+        submitted = json.loads(body.decode("utf-8"))
+    except (ValueError, RecursionError, ClientDisconnect):
+        return None, error(400, "invalid_json", "Send a valid UTF-8 JSON object.")
+    return submitted, None

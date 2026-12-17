@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "components.html" import icon, tabs, tab_panel %}
+{% from "workbench_controls.html" import tools, graph_controls, layout_dialog %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('assets', path='static-live.css') }}">
+<link rel="stylesheet" href="{{ url_for('assets', path='sql-diagnostics.css') }}">
+<link rel="stylesheet" href="{{ url_for('assets', path='debugger.css') }}">
+<link rel="stylesheet" href="{{ url_for('assets', path='debugger-results.css') }}">
+<script type="module" src="{{ url_for('assets', path='debugger.js') }}"></script>
+{% endblock %}
+{% block content %}
+{% set local = mode == 'local' %}
+<div class="live-workbench debugger-workbench" data-live data-debugger data-editor-nonce="{{ editor_nonce }}"
+     data-mode="{{ mode }}" data-example="{{ example or '' }}" data-max-files="{{ csv.max_relations }}"
+     data-max-file-bytes="{{ csv.max_file_bytes }}" data-max-total-bytes="{{ csv.max_dataset_bytes }}">
+  <header class="live-header">
+    <div class="workspace-title">
+      <span class="feature-icon">{{ icon('database', 20) }}</span>
+      <div><h1>Data Debugger</h1><p>DuckDB · {{ 'Typed snapshot diagnostics' if local else 'Stored synthetic reports' }}</p></div>
+    </div>
+    <div class="workspace-actions">
+      <button class="button" type="button" data-open="layout">Layout &amp; Panels <span data-hidden-count hidden></span></button>
+      <label class="sr-only" for="debug-example">Diagnostic example</label>
+      <select id="debug-example">
+        <option value="" disabled selected>Load example…</option>
+        {% for slug, entry in debugger_examples.items() %}
+        <option value="{{ slug }}">{{ entry[0] }} · {{ entry[1] }}</option>
+        {% endfor %}
+      </select>
+      <button class="button" type="button" data-view-results aria-controls="debug-result-workspace" aria-expanded="false" hidden>View Results</button>
+      <button class="button" type="button" data-export disabled>Export JSON</button>
+      {% if local %}
+      <button class="button" type="button" data-validate disabled>Validate Configuration</button>
+      <button class="button button-primary" type="button" data-run disabled>Run Diagnostics</button>
+      {% endif %}
+    </div>
+  </header>
+  <div class="live-status" role="status" aria-live="polite">
+    <span data-status>{{ 'Empty workspace' if local else 'Stored preview' }}</span>
+    <span data-message>{{ 'Enter DuckDB SQL or load a synthetic example.' if local else 'Choose a synthetic example. Custom uploads and diagnostic runs are unavailable in public demo mode.' }}</span>
+    <button class="button" type="button" data-history hidden>View Previous Results</button>
+  </div>
+  <div class="stale-notice" data-layout-notice role="status" hidden></div>
+  <div class="live-grid">
+    <section class="panel live-structure live-editor" data-panel="editor" aria-labelledby="debug-editor-title">
+      <header class="panel-header">
+        <h2 id="debug-editor-title">{{ icon('console') }} SQL Editor</h2>
+        <div class="editor-tools">
+          <button class="button" type="button" data-find>Find</button>
+          <button class="button" type="button" data-copy>Copy</button>
+          <button class="button" type="button" data-clear>Clear Workspace</button>
+          {{ tools('editor', 'SQL Editor', help=false) }}
+        </div>
+      </header>
+      <div data-editor></div>
+      <div data-sql-issues class="debug-sql-issues" hidden></div>
+      <div class="editor-foot"><span data-location role="status">One DuckDB SELECT</span> <span data-lines></span></div>
+    </section>
+    <div data-resize="left"></div>
+    <div class="live-center">
+      <section class="panel live-editor debug-datasets" data-panel="datasets" aria-labelledby="datasets-title">
+        <header class="panel-header">
+          <h2 id="datasets-title">{{ icon('database') }} Dataset Mapping</h2>
+          <span class="debug-count" data-mapping-count></span>
+          {{ tools('datasets', 'Dataset Mapping', help=false) }}
+        </header>
+        <div class="debug-body live-scroll" tabindex="0" role="region" aria-label="Dataset configuration">
+          {% if local %}
+          <div class="debug-drop" data-drop>
+            <span>Drop CSV files here</span>
+            <button type="button" class="button" data-choose>Choose CSV Files</button>
+            <input type="file" accept=".csv,text/csv" multiple data-files hidden>
+          </div>
+          <details class="debug-limits">
+            <summary>Upload limits</summary>
+            <p>{{ csv.max_relations }} relations · {{ csv.max_file_bytes // 1048576 }} MiB/file · {{ csv.max_dataset_bytes // 1048576 }} MiB combined · {{ "{:,}".format(csv.max_rows) }} total rows · {{ csv.max_columns }} columns/relation · {{ "{:,}".format(csv.max_field_chars) }} characters/field.</p>
+            <p>UTF-8 CSV with headers. Supported types are VARCHAR, DATE and exact DECIMAL(p,s). The NULL marker matches the entire cell, including in quoted fields.</p>
+          </details>
+          {% endif %}
+          <p class="debug-notice" data-upload-message role="status" hidden></p>
+          <div class="debug-sources" data-sources aria-live="polite"></div>
+          <div data-datasets></div>
+        </div>
+      </section>
+      <div data-resize="editor"></div>
+      <section class="panel live-bottom" data-panel="dependencies" aria-label="Dependency Explorer">
+        <header class="panel-header"><h2>{{ icon('branch') }} Dependency Explorer</h2>{{ tools('dependencies', 'Dependency Explorer', expand_label='Expand graph', help=false) }}</header>
+        {{ tabs('debug-deps', [('graph','Graph'), ('table','Dependency Table')]) }}
+        {% call tab_panel('debug-deps', 'graph', true) %}
+        {{ graph_controls('Enter supported SQL to explore dependencies.') }}
+        {% endcall %}
+        {% call tab_panel('debug-deps', 'table') %}
+        <label class="table-search">Search dependencies <input class="field" data-edge-search type="search"></label>
+        <div data-edges></div>
+        {% endcall %}
+      </section>
+    </div>
+    <div data-resize="right"></div>
+    <div class="live-right">
+      <section class="panel live-results" data-panel="settings" aria-labelledby="settings-title">
+        <header class="panel-header"><h2 id="settings-title">{{ icon('layers') }} Investigation Settings</h2>{{ tools('settings', 'Investigation Settings', help=false) }}</header>
+        <div class="debug-body live-scroll" tabindex="0" role="region" aria-label="Investigation configuration">
+          {% if local %}
+          <label>Diagnostic profile
+            <select data-profile>
+              <option value="generalized">Generalized · v1.3</option>
+              <option value="csv-native">CSV-native · v1.2</option>
+              <option value="native">Native comparator · v1.1</option>
+            </select>
+          </label>
+          <p class="debug-hint" data-capability></p>
+          <details data-generalized>
+            <summary>Generalized execution limits</summary>
+            <p>{{ "{:,}".format(planner.source_rows) }} source rows · {{ planner.columns }} columns · {{ "{:,}".format(planner.text_chars) }} characters/text value · {{ "{:,}".format(planner.sql_chars) }} SQL characters · {{ planner.ctes }} CTEs · {{ planner.joins_per_scope }} JOINs/scope.</p>
+            <p>{{ "{:,}".format(planner.checkpoint_rows) }} rows/read · {{ planner.sibling_queries }} generated queries · {{ planner.statement_ms }} ms per statement setting.</p>
+          </details>
+          <label>Snapshot label<input class="field" data-snapshot maxlength="128" value="Local CSV snapshot"></label>
+          <label>Population completeness
+            <select data-completeness><option value="unknown">Unknown</option><option value="partial">Partial</option><option value="complete">Complete</option></select>
+          </label>
+          <label>Source business key<select data-key></select></label>
+          <p class="debug-hint">Identifies input rows for attribution. Choose a VARCHAR column.</p>
+          <div class="debug-grain" data-generalized>
+            <label>Expected output grain<input class="field" data-grain placeholder="region, day" autocomplete="off" spellcheck="false"></label>
+            <p class="debug-hint">Comma-separated output columns expected to be unique together.</p>
+            <label>NULL grain policy<select data-null-policy><option value="reject">Flag NULL combinations</option><option value="equal">Group NULLs for uniqueness</option></select></label>
+          </div>
+          <details data-reference-group>
+            <summary data-reference-label>Optional grain reference</summary>
+            <p class="debug-hint" data-reference-hint></p>
+            <label><span data-reference-input-label>Grain reference JSON</span><textarea class="field" data-reference rows="4" maxlength="131072" spellcheck="false"></textarea></label>
+          </details>
+          {% else %}
+          <div data-example-settings><p class="debug-hint">Load a stored synthetic example to see its profile and population.</p></div>
+          {% endif %}
+          <div data-validation aria-live="polite"></div>
+        </div>
+      </section>
+      <div data-resize="findings"></div>
+      <section class="panel selected-section" data-panel="results" aria-labelledby="results-title">
+        <header class="panel-header"><h2 id="results-title">{{ icon('scan') }} Diagnostic Results</h2>{{ tools('results', 'Diagnostic Results', help=false) }}</header>
+        <div class="debug-body live-scroll" tabindex="0" role="region" aria-label="Diagnostic evidence" data-results>
+          <p class="debug-hint">{{ 'Run Diagnostics to view evidence from the validated snapshot.' if local else 'Load an example to view its stored report.' }}</p>
+        </div>
+      </section>
+    </div>
+  </div>
+  {% include "debugger_results.html" %}
+  {{ layout_dialog() }}
+  <dialog id="clear-confirmation" aria-labelledby="clear-title" class="workbench-dialog">
+    <h2 id="clear-title">Clear current investigation?</h2>
+    <p>This removes the SQL, datasets, configuration and results from the workspace.</p>
+    <footer class="dialog-actions"><button class="button" type="button" data-close autofocus>Cancel</button>
+    <button class="button button-primary" type="button" data-confirm-clear>Clear Workspace</button></footer>
+  </dialog>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+id,quarter,entity,product,amount,state
+L1,Q1,E1,P1,10.00,posted
+L2,Q1,E2,P2,20.00,posted
+L3,Q1,E1,P3,5.00,posted
+L4,Q1,E1,P4,7.00,posted
+L5,Q1,E1,P1,100.00,draft
+L6,Q1,E1,P5,__NULL__,posted
+L7,Q1,E1,__NULL__,3.00,posted

@@ -49,6 +49,7 @@ function makePanel(view) {
   const replace = field("Replace with");
   const one = button("Replace", replaceNext);
   const all = button("Replace All", replaceAll);
+  if (view.state.readOnly) for (const control of [replace, one, all]) control.hidden = true;
   button("Close Find", closeSearchPanel);
 
   function synchronize() {

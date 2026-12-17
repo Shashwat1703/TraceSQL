@@ -30,21 +30,21 @@ export function reportDiagnostics(report) {
   return [...unique.values()];
 }
 
-export function diagnosticRange(buffer, { fragment, kind }) {
+export function diagnosticRange(buffer, { fragment, kind }, { raw = false } = {}) {
   if (!fragment || kind === "unsupported_syntax") return null;
   const { precision } = fragment;
   if (!["exact_token", "insertion_boundary", "statement"].includes(precision)) return null;
   const insertion = precision === "insertion_boundary";
   if (insertion && fragment.start !== fragment.end) return null;
-  const range = sourceRange(buffer, fragment, { allowEmpty: insertion });
+  const range = sourceRange(buffer, fragment, { allowEmpty: insertion, raw });
   if (!range) return null;
-  const bom = Number(buffer.startsWith("\uFEFF"));
+  const bom = Number(!raw && buffer.startsWith("\uFEFF"));
   return { from: range.start + bom, to: range.end + bom, precision };
 }
 
-export async function matchesSource(buffer, digest) {
+export async function matchesSource(buffer, digest, { raw = false } = {}) {
   if (!digest || !globalThis.crypto?.subtle) return false;
-  const bytes = new TextEncoder().encode(normalizedSource(buffer));
+  const bytes = new TextEncoder().encode(raw ? buffer : normalizedSource(buffer));
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("") === digest;
 }

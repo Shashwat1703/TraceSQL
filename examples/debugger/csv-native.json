@@ -1,0 +1,465 @@
+{
+  "coverage": {
+    "binding": "complete",
+    "cross_engine_comparison": "not_applicable",
+    "execution": "complete",
+    "ingestion": "complete",
+    "instrumentation": "complete",
+    "parse": "complete",
+    "translation": "not_applicable"
+  },
+  "dialect": "duckdb",
+  "execution_engine": {
+    "name": "duckdb",
+    "version": "2.0.1"
+  },
+  "findings": [],
+  "gaps": [],
+  "ingestion": {
+    "completeness": "complete",
+    "files": [
+      {
+        "columns": [
+          {
+            "logical_type": "VARCHAR",
+            "name": "customer_id"
+          },
+          {
+            "logical_type": "VARCHAR",
+            "name": "territory"
+          }
+        ],
+        "completeness": "complete",
+        "file_bytes": 55,
+        "file_sha256": "30016ea401a1b4b966b28d76047dfef4069e5206029b1f996f32a350745a9b68",
+        "null_marker": "__NULL__",
+        "relation": "mappings",
+        "rows": 3
+      },
+      {
+        "columns": [
+          {
+            "logical_type": "VARCHAR",
+            "name": "tx_id"
+          },
+          {
+            "logical_type": "DATE",
+            "name": "tx_date"
+          },
+          {
+            "logical_type": "VARCHAR",
+            "name": "product"
+          },
+          {
+            "logical_type": "VARCHAR",
+            "name": "customer_id"
+          },
+          {
+            "logical_type": "DECIMAL(12,2)",
+            "name": "amount"
+          }
+        ],
+        "completeness": "complete",
+        "file_bytes": 145,
+        "file_sha256": "c8f587e130680aafb95eea5a45b96d32f3db6aa1a5fdc259a76e5406546a1917",
+        "null_marker": "__NULL__",
+        "relation": "transactions",
+        "rows": 3
+      }
+    ],
+    "issues": [],
+    "limitations": [
+      "Population completeness and snapshot labels are caller declarations.",
+      "The exact NULL marker is reserved in each source, including in quoted fields.",
+      "Accepted typed rows are materialized in memory. CSV limits do not bound SQL execution or output."
+    ],
+    "limits": {
+      "max_columns": 64,
+      "max_dataset_bytes": 16777216,
+      "max_field_chars": 16384,
+      "max_file_bytes": 8388608,
+      "max_relations": 8,
+      "max_rows": 50000
+    },
+    "outcome": "accepted",
+    "population": "synthetic-sales",
+    "profile": "typed-csv-1",
+    "snapshot_id": "synthetic-sales",
+    "typed_snapshot_sha256": "1d3a3359aab38b69cbd7acf665ec4800510940fb9d03a76d31e73050103404b9"
+  },
+  "limitations": [
+    "Observations apply to the supplied snapshot and its declared population.",
+    "Completeness is caller-declared. Missing matches or keys in a partial extract do not establish production loss.",
+    "Comparator differences are evidence about the supplied inputs and assumptions.",
+    "The grammar checks rewrite eligibility. Use only trusted local inputs within the host's execution boundary."
+  ],
+  "mode": "native",
+  "native": {
+    "attribution": "unique_input_key",
+    "baseline": {
+      "columns": [
+        {
+          "logical_type": "DATE",
+          "name": "sales_month"
+        },
+        {
+          "logical_type": "VARCHAR",
+          "name": "product"
+        },
+        {
+          "logical_type": "VARCHAR",
+          "name": "territory"
+        },
+        {
+          "logical_type": "DECIMAL(38,2)",
+          "name": "total"
+        }
+      ],
+      "rows": [
+        [
+          "2026-11-01",
+          "P001",
+          "North",
+          "25000.00"
+        ]
+      ]
+    },
+    "baseline_preserved": true,
+    "business_key": "tx_id",
+    "business_key_relation": "transactions",
+    "checkpoints": [
+      {
+        "id": "input",
+        "population": {
+          "distinct_non_null_keys": 3,
+          "null_key_rows": 0,
+          "repeated_keys": [],
+          "rows": 3
+        }
+      },
+      {
+        "id": "before_filter",
+        "population": {
+          "distinct_non_null_keys": 2,
+          "null_key_rows": 0,
+          "repeated_keys": [
+            {
+              "key": "T001",
+              "rows": 2
+            }
+          ],
+          "rows": 3
+        }
+      },
+      {
+        "id": "output",
+        "population": {
+          "distinct_non_null_keys": 2,
+          "null_key_rows": 0,
+          "repeated_keys": [
+            {
+              "key": "T001",
+              "rows": 2
+            }
+          ],
+          "rows": 3
+        }
+      }
+    ],
+    "diagnostic_sql": [
+      {
+        "id": "input",
+        "sql": "SELECT \"t\".\"tx_id\", \"t\".\"customer_id\" FROM \"transactions\" AS \"t\""
+      },
+      {
+        "id": "right_input",
+        "sql": "SELECT \"m\".\"customer_id\" FROM \"mappings\" AS \"m\""
+      },
+      {
+        "id": "partners",
+        "sql": "SELECT \"t\".\"tx_id\", \"m\".\"customer_id\" IS NOT NULL FROM \"transactions\" AS \"t\" LEFT JOIN \"mappings\" AS \"m\" ON \"m\".\"customer_id\" = \"t\".\"customer_id\""
+      },
+      {
+        "id": "before_filter",
+        "sql": "SELECT \"t\".\"tx_id\", CAST(DATE_TRUNC('MONTH', \"t\".\"tx_date\") AS DATE), \"t\".\"product\", \"m\".\"territory\", \"t\".\"amount\", (TRUE) FROM \"transactions\" AS \"t\" JOIN \"mappings\" AS \"m\" ON \"m\".\"customer_id\" = \"t\".\"customer_id\""
+      },
+      {
+        "id": "output",
+        "sql": "SELECT \"t\".\"tx_id\", CAST(DATE_TRUNC('MONTH', \"t\".\"tx_date\") AS DATE), \"t\".\"product\", \"m\".\"territory\", \"t\".\"amount\" FROM \"transactions\" AS \"t\" JOIN \"mappings\" AS \"m\" ON \"m\".\"customer_id\" = \"t\".\"customer_id\""
+      }
+    ],
+    "evidence": "data_dependent",
+    "join_matches": {
+      "by_key": [
+        {
+          "key": "T001",
+          "partner_matches": 2,
+          "unmatched_input_rows": 0
+        },
+        {
+          "key": "T002",
+          "partner_matches": 0,
+          "unmatched_input_rows": 1
+        },
+        {
+          "key": "T003",
+          "partner_matches": 1,
+          "unmatched_input_rows": 0
+        }
+      ],
+      "distribution": [
+        {
+          "input_rows": 1,
+          "partners_per_input_row": 0
+        },
+        {
+          "input_rows": 1,
+          "partners_per_input_row": 1
+        },
+        {
+          "input_rows": 1,
+          "partners_per_input_row": 2
+        }
+      ],
+      "kind": "inner",
+      "right_null_join_keys": 0,
+      "right_relation": "mappings",
+      "right_rows": 3
+    },
+    "key_flow": [
+      {
+        "before_filter_rows": 2,
+        "eliminated_at": null,
+        "input_rows": 1,
+        "key": "T001",
+        "output_rows": 2
+      },
+      {
+        "before_filter_rows": 0,
+        "eliminated_at": "join",
+        "input_rows": 1,
+        "key": "T002",
+        "output_rows": 0
+      },
+      {
+        "before_filter_rows": 1,
+        "eliminated_at": null,
+        "input_rows": 1,
+        "key": "T003",
+        "output_rows": 1
+      }
+    ],
+    "ordering": "canonical_row_bag",
+    "original_sql": "SELECT CAST(date_trunc('month', t.tx_date) AS DATE) AS sales_month,\n       t.product, m.territory, SUM(t.amount) AS total\nFROM transactions AS t\nJOIN mappings AS m ON m.customer_id = t.customer_id\nGROUP BY CAST(date_trunc('month', t.tx_date) AS DATE), t.product, m.territory\n",
+    "reconciliation": {
+      "by_group": [
+        {
+          "comparator": {
+            "state": "value",
+            "value": "35000.00"
+          },
+          "delta": "-10000.00",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "key": null,
+          "observed": {
+            "state": "value",
+            "value": "25000.00"
+          }
+        }
+      ],
+      "by_key": [
+        {
+          "comparator": {
+            "state": "value",
+            "value": "10000.00"
+          },
+          "delta": "10000.00",
+          "group": null,
+          "key": "T001",
+          "observed": {
+            "state": "value",
+            "value": "20000.00"
+          }
+        },
+        {
+          "comparator": {
+            "state": "value",
+            "value": "20000.00"
+          },
+          "delta": "-20000.00",
+          "group": null,
+          "key": "T002",
+          "observed": {
+            "state": "absent",
+            "value": null
+          }
+        },
+        {
+          "comparator": {
+            "state": "value",
+            "value": "5000.00"
+          },
+          "delta": "0.00",
+          "group": null,
+          "key": "T003",
+          "observed": {
+            "state": "value",
+            "value": "5000.00"
+          }
+        }
+      ],
+      "by_key_and_group": [
+        {
+          "comparator": {
+            "state": "value",
+            "value": "10000.00"
+          },
+          "delta": "10000.00",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "key": "T001",
+          "observed": {
+            "state": "value",
+            "value": "20000.00"
+          }
+        },
+        {
+          "comparator": {
+            "state": "value",
+            "value": "20000.00"
+          },
+          "delta": "-20000.00",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "key": "T002",
+          "observed": {
+            "state": "absent",
+            "value": null
+          }
+        },
+        {
+          "comparator": {
+            "state": "value",
+            "value": "5000.00"
+          },
+          "delta": "0.00",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "key": "T003",
+          "observed": {
+            "state": "value",
+            "value": "5000.00"
+          }
+        }
+      ],
+      "change_outside_known_groups": "0.00",
+      "comparator": {
+        "contribution_rows": 3,
+        "kind": "supplied",
+        "label": "Supplied synthetic reference",
+        "sha256": "8f84969635f0622cc0e6019f7f835f9b123eacf564f201eef074e51e537a4879",
+        "source_id": "synthetic-sales-reference"
+      },
+      "comparator_total": {
+        "state": "value",
+        "value": "35000.00"
+      },
+      "grouped_baseline_reconciled": true,
+      "known_group_change": "-10000.00",
+      "net_change": "-10000.00",
+      "observed_total": {
+        "state": "value",
+        "value": "25000.00"
+      },
+      "unknown_group_changes": 0
+    },
+    "shape": "grouped_sum",
+    "snapshot": {
+      "completeness": "complete",
+      "id": "synthetic-sales",
+      "inputs": [
+        {
+          "columns": [
+            {
+              "logical_type": "VARCHAR",
+              "name": "customer_id"
+            },
+            {
+              "logical_type": "VARCHAR",
+              "name": "territory"
+            }
+          ],
+          "relation": "mappings",
+          "rows": 3
+        },
+        {
+          "columns": [
+            {
+              "logical_type": "VARCHAR",
+              "name": "tx_id"
+            },
+            {
+              "logical_type": "DATE",
+              "name": "tx_date"
+            },
+            {
+              "logical_type": "VARCHAR",
+              "name": "product"
+            },
+            {
+              "logical_type": "VARCHAR",
+              "name": "customer_id"
+            },
+            {
+              "logical_type": "DECIMAL(12,2)",
+              "name": "amount"
+            }
+          ],
+          "relation": "transactions",
+          "rows": 3
+        }
+      ],
+      "population": "synthetic-sales",
+      "sha256": "1d3a3359aab38b69cbd7acf665ec4800510940fb9d03a76d31e73050103404b9"
+    },
+    "where": null
+  },
+  "parser": {
+    "name": "sqlglot",
+    "version": "30.40.0"
+  },
+  "provenance": {
+    "analyzer_version": "0.1.0",
+    "input_sha256": "24f7cabe2b98236d8e37c64807fb61f7e0e2ff0a4dffeba6c7fb0c7f7fccb582",
+    "normalization": "Exact UTF-8 SQL with no normalization",
+    "profile": "duckdb-native-1"
+  },
+  "schema_version": "1.2",
+  "source_relations": [
+    {
+      "id": "relation:mappings",
+      "kind": "typed_snapshot",
+      "name": "mappings"
+    },
+    {
+      "id": "relation:transactions",
+      "kind": "typed_snapshot",
+      "name": "transactions"
+    }
+  ],
+  "statements": [],
+  "status": "completed"
+}

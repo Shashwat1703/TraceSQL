@@ -62,3 +62,9 @@ T012-B-S-F3 corrected the reserved and quoted relation alias diagnostics and nes
 T012-B-S-UI implements P-25 through P-29 and displays backend-provided syntax diagnostics in the editor and report summary. The owner authorized the frontend to proceed and deferred further syntax remediation. The UI changes await owner review. [Frontend evidence and captures](evidence/t012-b-s-ui.md)
 
 T012-B is retained as a development checkpoint. Owner acceptance is deferred, and F3 independent verification remains pending. Documented parser coverage limitations remain open. [Checkpoint record](evidence/t012-b-checkpoint.md)
+
+T013-A implements the trusted-local Data Debugger with multi-file CSV configuration, typed validation, dependency and syntax navigation, and execution through the existing native comparator, CSV-native and generalized profiles. Public demo serves stored synthetic reports. Local verification is complete and owner review is pending. [Verification and captures](evidence/t013-a-debugger-frontend.md)
+
+T013-B adds a Data Debugger result explorer for the existing report versions, with navigable CTEs and checkpoints, native comparator reconciliation, and explicit visibility of omitted or unavailable evidence. The implementation awaits owner review. [Result verification and captures](evidence/t013-b-debugger-results.md)
+
+T013-A and T013-B are closed as a development checkpoint under T013-C. Owner acceptance is deferred. Existing bounded execution, parser coverage and public containment limitations remain open. [Checkpoint and verification](evidence/t013-checkpoint.md)

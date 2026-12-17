@@ -25,7 +25,7 @@ def submit(page):
 
 def selected_sql(page):
     return page.locator(".cm-editor").evaluate("""async node => {
-        const script = document.querySelector('script[src$="/static-live.js"]');
+        const script = document.querySelector('script[src$="/static-live.js"], script[src$="/debugger.js"]');
         const {EditorView} = await import(new URL('./vendor/workbench.js', script.src));
         const {doc, selection} = EditorView.findFromDOM(node).state;
         return doc.sliceString(selection.main.from, selection.main.to);

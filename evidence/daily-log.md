@@ -87,3 +87,11 @@ Level 2 — Significant. The owner approved T009-C with explicit-schema CSV prim
 ## T009-E — Final architecture approval and Plan closure, 13 December 2026
 
 Level 2 — Significant. The owner approved the selected architecture, Profile B with C/D fallbacks, CSV-first scope and Render Free as the zero-spend first preview candidate. Experiment 3 was deferred from the Plan critical path. Full feasibility regression passed with 120 tests. Recorded the exact Build entry task, review backlog and release gates. [Closeout checks](t009-e-plan-closure.md).
+
+## T013-A — Data Debugger frontend foundation, 18 December 2026
+
+Level 3 — Showcase. Read the approved references, report contracts and Static Analysis owner feedback. Implemented local typed CSV uploads, configuration validation, shared workbench controls and report-backed diagnostics through three existing adapters. Public demo uses stored synthetic reports. Local browser and engine checks passed, and the task record includes three viewport captures and the cross-workspace regression disposition. Owner review and advanced visualizations remain pending. [Implementation evidence](t013-a-debugger-frontend.md)
+
+## T013-B — Data Debugger result visualizations, 18 December 2026
+
+Level 3 — Showcase. Implemented the approved CTE explorer and native comparator views using the existing v1.1, v1.2 and v1.3 reports. Captured three viewport sizes and checked omitted evidence, grain violations, report parity, keyboard navigation, stale results and Clear Workspace. Owner review and remote CI remain pending. [Result evidence](t013-b-debugger-results.md)
