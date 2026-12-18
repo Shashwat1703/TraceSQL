@@ -40,21 +40,21 @@ T012-B-P records the owner's manual usability review and the corresponding SQL S
 
 T012-B-F records the second owner acceptance session, local frontend corrections and the three open static analyzer release blockers. [Acceptance evidence and browser captures](evidence/t012-b-f-owner-acceptance.md)
 
-T012-B-S reproduced the three P-21 failures, corrected them at the parser boundary and verified report fingerprints across all four engine report versions. The original cases passed independent review. Verification of the later F3 changes remains pending. [Level 3 cross-engine evidence](evidence/t012-b-s-cross-engine-correctness.md) · [Independent review](evidence/t012-b-s-r-independent-review.md)
+T012-B-S reproduced the three P-21 failures, corrected them at the parser boundary and verified report fingerprints across all four engine report versions. The original cases passed independent review. T015-R independently verified the later F3 corrections. [Level 3 cross-engine evidence](evidence/t012-b-s-cross-engine-correctness.md) · [Independent review](evidence/t012-b-s-r-independent-review.md) · [F3 retest](evidence/t015-r.md#sql-and-workbench-coverage)
 
 T012-B-S-UI presents verified syntax diagnostics in the static editor, resolves P-25 through P-29 and records the owner's decision to defer further syntax remediation. [Frontend verification and screenshots](evidence/t012-b-s-ui.md)
 
 ### Test
 
-Pending.
+T015-R independently ran the integrated regressions, portable shipping checks and F3 selection. Both complete Edge runs reproduced a Windows transport failure. Three Linux tests skipped. [Commands and results](evidence/t015-r.md#executed-checks)
 
 ### Review
 
-Pending.
+T015-R holds public live security and deployment approval. Automated integration readiness is conditional. [Prioritized findings](evidence/t015-r.md#prioritized-findings)
 
 ### Document
 
-Pending.
+T015-R documented Linux prerequisites, target-host acceptance, private startup, health checks, rollback and stored-only fallback. [Operator checklist](docs/guides/public-shipping.md#linux-operator-checklist)
 
 ### Ship
 
@@ -91,3 +91,5 @@ The [problem statement](PROBLEM_STATEMENT.md) records the owner's SQL debugging 
 | Level 3 — Showcase | Detailed original evidence of important lifecycle work or Codex capabilities. Selected screenshots may help. |
 
 Prefer actual commits, pull requests, test results, workflow execution records, and original session evidence over unsupported summaries. Screenshots are optional and need not cover each prompt or response. Use only material approved for public sharing.
+
+[T015-F public shipping remediation](evidence/t015-f.md) records the runtime integrity checks, transport regressions, dependency checks and fresh-wheel verification.

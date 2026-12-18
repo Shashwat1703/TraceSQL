@@ -8,14 +8,14 @@
 <div class="content interior">
   <header class="page-heading">
     <h1>Example Library</h1>
-    <p>{{ 'Load a synthetic query or diagnostic investigation, or open a stored static report.' if local else 'Explore read-only synthetic reports. Live SQL analysis, CSV uploads and diagnostic runs require local mode.' }}</p>
+    <p>{{ 'Load a synthetic query or diagnostic investigation, or open a stored static report.' if local else 'Analyze a synthetic SQL query or explore stored debugger reports.' if mode == 'public-static' else 'Explore read-only synthetic reports. Live SQL analysis, CSV uploads and diagnostic runs require local mode.' }}</p>
   </header>
   <nav class="actions" aria-label="Example sections">
-    {% if local %}<a class="button" href="#live-static">Static SQL exercises</a>{% endif %}
+    {% if mode != 'public-demo' %}<a class="button" href="#live-static">Static SQL exercises</a>{% endif %}
     <a class="button" href="#static-reports">Stored static reports</a>
     <a class="button" href="#debugger-examples">Data Debugger examples</a>
   </nav>
-  {% if local %}
+  {% if mode != 'public-demo' %}
   <section class="library-section" aria-labelledby="live-static">
     <h2 id="live-static" tabindex="-1">Static SQL exercises</h2>
     <div class="example-grid">

@@ -23,7 +23,7 @@
         {% endfor %}
       </nav>
       <div class="shell-meta">
-        <span class="mode" data-mode="{{ mode }}"><span aria-hidden="true"></span>{{ 'Local mode' if mode == 'local' else 'Public demo mode' }}</span>
+        <span class="mode" data-mode="{{ mode }}"><span aria-hidden="true"></span>{{ 'Local mode' if mode == 'local' else 'Public static mode' if mode == 'public-static' else 'Public demo mode' }}</span>
         <a class="github" href="{{ github }}">GitHub {{ icon('external', 13) }}</a>
         <button class="button feedback-trigger" type="button" aria-haspopup="dialog" aria-controls="feedback-dialog" data-feedback-open>Share Feedback</button>
       </div>

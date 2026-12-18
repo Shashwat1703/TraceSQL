@@ -57,11 +57,11 @@ T012-B-S corrected the three P-21 defects locally and verified structured syntax
 T012-B-S-R independently verified the original P-21 cases and requested five structural corrections. T012-B-S-F implemented and verified those corrections locally. Independent re-review is pending. [Remediation evidence](evidence/t012-b-s-f-review-remediation.md)
 
 T012-B-S-F2 addressed the three residual structural findings from T012-B-S-R2. Focused independent verification remains the backend closure gate. [Remediation evidence](evidence/t012-b-s-f2-final-remediation.m)
-T012-B-S-F3 corrected the reserved and quoted relation alias diagnostics and nested grouping separator checks identified in R3. Independent verification remains pending. [Remediation evidence](evidence/t012-b-s-f3-review-remediation.md)
+T012-B-S-F3 corrected the reserved and quoted relation alias diagnostics and nested grouping separator checks identified in R3. T015-R independently verified the 22 focused cases. [Remediation evidence](evidence/t012-b-s-f3-review-remediation.md) · [Independent retest](evidence/t015-r.md#sql-and-workbench-coverage)
 
 T012-B-S-UI implements P-25 through P-29 and displays backend-provided syntax diagnostics in the editor and report summary. The owner authorized the frontend to proceed and deferred further syntax remediation. The UI changes await owner review. [Frontend evidence and captures](evidence/t012-b-s-ui.md)
 
-T012-B is retained as a development checkpoint. Owner acceptance is deferred, and F3 independent verification remains pending. Documented parser coverage limitations remain open. [Checkpoint record](evidence/t012-b-checkpoint.md)
+T012-B is retained as a development checkpoint. Owner acceptance is deferred. Documented parser coverage limitations remain open. [Checkpoint record](evidence/t012-b-checkpoint.md)
 
 T013-A implements the trusted-local Data Debugger with multi-file CSV configuration, typed validation, dependency and syntax navigation, and execution through the existing native comparator, CSV-native and generalized profiles. Public demo serves stored synthetic reports. Local verification is complete and owner review is pending. [Verification and captures](evidence/t013-a-debugger-frontend.md)
 
@@ -71,4 +71,6 @@ T013-A and T013-B are closed as a development checkpoint under T013-C. Owner acc
 
 T014-B adds opt-in private feedback collection through the shared header, with retention and an owner export CLI. This is a local development checkpoint on `codex/t014-b-feedback`. Owner acceptance and hosting review remain pending. [Lifecycle evidence and screenshots](evidence/t014-b-feedback.md)
 
-T014-A and T014-B are open in separate GitHub PRs. The local combined candidate preserves both implementations and waits for sequential review and CI before merging. [Integration evidence](evidence/t014-integration.md)
+GitHub records T014-A and T014-B as merged into `main`. T015-R reviewed the uncommitted public shipping candidate. Public live analysis and deployment are on hold for runtime integrity, Linux containment and host acceptance. Integration is conditional. Both complete Edge runs reproduced a Windows loopback rejection failure. All 604 production and feasibility tests passed. The stored-only public demo is the fallback candidate. [Independent review](evidence/t015-r.md) · [Linux acceptance and rollback](docs/guides/public-shipping.md#linux-operator-checklist)
+
+T015-F adds runtime image integrity checks, holds the public live factory, and addresses the loopback, browser, build and dependency findings. The owner approved T015 as a development checkpoint after the [focused retest](evidence/t015-f-retest.md). Public release remains on hold pending actual Linux acceptance. [Remediation evidence](evidence/t015-f.md)

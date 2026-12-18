@@ -1,5 +1,6 @@
 from base64 import b64encode
 import json
+import select
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -142,3 +143,26 @@ def test_optional_typed_grain_reference_and_native_requirements(servers):
     payload["configuration"].pop("comparator")
     invalid = json.loads(call(base, "run", payload)[1])
     assert not invalid["ready"] and "comparator" in invalid["issues"][0]["detail"]
+
+
+def test_cross_origin_partial_upload_receives_forbidden(servers):
+    from http.client import HTTPConnection
+    from urllib.parse import urlsplit
+
+    server = urlsplit(servers["local"])
+    connection = HTTPConnection(server.hostname, server.port, timeout=5)
+    try:
+        connection.putrequest("POST", "/api/data-debugger/validate")
+        connection.putheader("Origin", "http://localhost:9")
+        connection.putheader("Content-Type", "application/json")
+        connection.putheader("Content-Length", "2")
+        connection.putheader("Connection", "close")
+        connection.endheaders(b"{")
+        # Exercise the headers/body scheduling gap on a real TCP connection.
+        assert not select.select([connection.sock], [], [], 0.1)[0]
+        connection.send(b"}")
+        response = connection.getresponse()
+        assert response.status == 403
+        assert json.loads(response.read())["error"]["code"] == "local_origin_required"
+    finally:
+        connection.close()

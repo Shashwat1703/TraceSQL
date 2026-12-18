@@ -22,7 +22,7 @@ jobs:
           python-version: '3.13.17'
       - name: Install pinned dependencies and package
         run: |
-          python -m pip install --only-binary=:all: pip==26.2.2 setuptools==80.9.0
+          python -m pip install --only-binary=:all: pip==26.2.2 setuptools==84.1.0
           python -m pip install --only-binary=:all: -r tests/feasibility/requirements-native.txt
           python -m pip install --no-build-isolation --no-deps .
           python -m pip check
@@ -31,7 +31,7 @@ jobs:
           python -m pip install --only-binary=:all: ".[web,browser,dev]"
           python -m pip check
       - name: Run frontend and report adapter tests
-        run: python -m pytest -q tests/frontend/test_reports.py tests/frontend/test_syntax_contract.py tests/frontend/test_debugger_api.py
+        run: python -m pytest -q tests/frontend/test_reports.py tests/frontend/test_syntax_contract.py tests/frontend/test_debugger_api.py tests/frontend/test_public_shipping.py tests/shipping/test_web_wheel.py
       - name: Run frontend browser tests
         env:
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}\playwright

@@ -25,6 +25,8 @@ Run the frontend suite in an installed Microsoft Edge browser with Playwright by
 
 Set `TRACESQL_WEB_MODE=public-demo` before startup to open stored synthetic reports in both workspaces. The launcher binds both modes to loopback. Local mode enables analysis, CSV uploads and Data Debugger execution.
 
+The shipping factory serves stored synthetic reports. The live static parser is available for private Linux acceptance testing and remains disabled for public release. [Worker setup and verification](docs/guides/public-shipping.md)
+
 The web package serves the pinned editor and graph bundle locally. To rebuild it, run `npm ci` then `npm run build` in [frontend](frontend). Python installation and browser startup use the prebuilt bundle. [Bundle licenses](src/tracesql/web/static/vendor/LICENSES.txt)
 
 ## Run SQL Static Analysis

@@ -11,8 +11,8 @@
 {% block content %}
 {% set local = mode == 'local' %}
 <div class="live-workbench debugger-workbench" data-live data-debugger data-editor-nonce="{{ editor_nonce }}"
-     data-mode="{{ mode }}" data-example="{{ example or '' }}" data-max-files="{{ csv.max_relations }}"
-     data-max-file-bytes="{{ csv.max_file_bytes }}" data-max-total-bytes="{{ csv.max_dataset_bytes }}">
+     data-mode="{{ mode }}" data-example="{{ example or '' }}"{% if local %} data-max-files="{{ csv.max_relations }}"
+     data-max-file-bytes="{{ csv.max_file_bytes }}" data-max-total-bytes="{{ csv.max_dataset_bytes }}"{% endif %}>
   <header class="live-header">
     <div class="workspace-title">
       <span class="feature-icon">{{ icon('database', 20) }}</span>

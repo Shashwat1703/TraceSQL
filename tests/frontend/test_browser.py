@@ -40,7 +40,12 @@ def test_navigation_brand_assets_and_page_bounds(browser, servers, size):
         def assert_shell():
             brand = page.get_by_role("link", name="TraceSQL", exact=True)
             expect(brand).to_be_visible()
-            assert brand.locator("img").evaluate("(image) => image.complete && image.naturalWidth > 0")
+            image = brand.locator("img")
+            image.evaluate("""img => Promise.race([
+                img.decode(),
+                new Promise((_, reject) => setTimeout(() => reject(Error("Logo decode timeout")), 5000))
+            ])""")
+            assert image.evaluate("(image) => image.complete && image.naturalWidth > 0")
             expect(page.get_by_text("Local mode", exact=True)).to_be_visible()
             expect(page.get_by_role("link", name="GitHub", exact=True)).to_have_attribute(
                 "href", "https://github.com/Shashwat1703/TraceSQL"

@@ -1,5 +1,6 @@
 """Trusted-local HTTP adapter for the frozen static analyzer."""
 
+import asyncio
 import ipaddress
 import json
 from urllib.parse import urlsplit
@@ -53,6 +54,17 @@ async def analyze_request(request: Request):
 
 async def local_json(request, body_limit):
     if not local_origin(request):
+        # Closing with unread input can reset a Windows loopback connection
+        # before the browser receives the refusal. Discard only a small envelope.
+        try:
+            async with asyncio.timeout(1):
+                received = 0
+                async for chunk in request.stream():
+                    received += len(chunk)
+                    if received >= 40960:
+                        break
+        except (TimeoutError, ClientDisconnect):
+            pass
         return None, error(403, "local_origin_required", "Open the loopback workbench to submit an investigation.")
     if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
         return None, error(415, "json_required", "Send the investigation as JSON.")

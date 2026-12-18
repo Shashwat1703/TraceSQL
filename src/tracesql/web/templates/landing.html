@@ -14,7 +14,7 @@
       <h1>Your SQL runs.<br>Your numbers don’t add up.<br><span>Find out why.</span></h1>
       <p>{{ 'Trace dependencies and coverage in Databricks SQL, or use typed CSV data to see how a supported DuckDB query changes rows and totals.' if local else 'Explore stored synthetic reports to see what Databricks SQL reveals about query structure and how DuckDB JOINs and filters change rows and totals.' }}</p>
       <div class="actions">
-        <a class="button button-primary" href="{{ url_for('static_xray') if local else static_sample }}">{{ icon('scan') }} {{ 'Open SQL Static Analysis' if local else 'View a static report' }}</a>
+        <a class="button button-primary" href="{{ url_for('static_xray') if mode != 'public-demo' else static_sample }}">{{ icon('scan') }} {{ 'Open SQL Static Analysis' if mode != 'public-demo' else 'View a static report' }}</a>
         <a class="button" href="{{ url_for('examples') }}">Explore the examples {{ icon('arrow') }}</a>
       </div>
     </div>
@@ -33,7 +33,7 @@
     <div class="mode-grid">
       <article class="feature-card"><div class="feature-icon">{{ icon('scan', 20) }}</div><div><h3>SQL Static Analysis</h3>
       <p>Inspect query scopes, dependencies, syntax diagnostics and structural findings in bounded Databricks SQL. The analysis reads SQL without running it or connecting to a catalog.</p>
-      <a class="text-link" href="{{ url_for('static_xray') if local else url_for('examples') ~ '#static-reports' }}">{{ 'Open workbench' if local else 'Browse static reports' }} {{ icon('arrow', 14) }}</a></div></article>
+      <a class="text-link" href="{{ url_for('static_xray') if mode != 'public-demo' else url_for('examples') ~ '#static-reports' }}">{{ 'Open workbench' if mode != 'public-demo' else 'Browse static reports' }} {{ icon('arrow', 14) }}</a></div></article>
       <article class="feature-card"><div class="feature-icon feature-icon--teal">{{ icon('database', 20) }}</div><div><h3>Data Debugger</h3>
       <p>{{ 'Validate typed CSV inputs and investigate a single supported DuckDB SELECT.' if local else 'Explore stored reports from DuckDB queries run against typed CSV inputs.' }} Inspect JOIN matches, filter outcomes and the available checkpoint, contribution or grain evidence.</p>
       <a class="text-link" href="{{ url_for('debugger') if local else debugger_sample }}">{{ 'Open Data Debugger' if local else 'View a stored debugger report' }} {{ icon('arrow', 14) }}</a></div></article>
@@ -57,7 +57,7 @@
           <dt>Databricks SQL</dt><dd>Static checks cover supported syntax and report gaps where a check cannot be completed.</dd>
           <dt>DuckDB SQL</dt><dd>Native comparator and CSV-native cover a flat SELECT with at most one supported JOIN. Generalized covers supported nonrecursive CTEs and sequential JOINs.</dd>
           <dt>Deterministic reports</dt><dd>The same inputs, settings and engine versions produce the same report. Static findings describe query structure and risks. Debugger evidence applies to the supplied snapshot.</dd>
-          <dt>Availability</dt><dd>{{ 'Live analysis, CSV uploads and diagnostics run on the trusted local app bound to loopback. The public demo serves stored synthetic reports.' if local else 'The public demo serves stored synthetic reports. Live analysis, CSV uploads and diagnostic runs require the trusted local app bound to loopback.' }}</dd>
+          <dt>Availability</dt><dd>{{ 'Live analysis, CSV uploads and diagnostics run on the trusted local app bound to loopback. The public demo serves stored synthetic reports.' if local else 'Public SQL Static Analysis runs in an isolated worker. Data Debugger offers stored synthetic reports.' if mode == 'public-static' else 'The public demo serves stored synthetic reports. Live analysis, CSV uploads and diagnostic runs require the trusted local app bound to loopback.' }}</dd>
         </dl>
         <a class="text-link" href="{{ url_for('documentation') }}">Read the workflow and limits {{ icon('arrow', 14) }}</a>
       </div>

@@ -1,0 +1,378 @@
+{
+  "profile": "generalized",
+  "sql": "WITH posted AS (\n    SELECT id, quarter, entity, product, amount FROM ledger WHERE state = 'posted'\n), catalog AS (\n    SELECT sku, flag FROM product_map\n), mapped AS (\n    SELECT s.id, s.quarter, s.entity, s.product, s.amount, c.flag\n    FROM posted s LEFT JOIN catalog c ON s.product = c.sku\n), eligible AS (\n    SELECT entity FROM approvals WHERE decision = 'yes'\n), permitted AS (\n    SELECT m.id, m.quarter, m.entity, m.product, m.amount, m.flag\n    FROM mapped m INNER JOIN eligible e ON m.entity = e.entity\n), filtered AS (\n    SELECT id, quarter, entity, product, amount FROM permitted WHERE flag = 'Y'\n)\nSELECT quarter, entity, product, SUM(amount) AS total\nFROM filtered GROUP BY quarter, entity, product\n",
+  "configuration": {
+    "snapshot_id": "synthetic-enterprise",
+    "completeness": "complete",
+    "sources": [
+      {
+        "relation": "ledger",
+        "null_marker": "__NULL__",
+        "columns": [
+          {
+            "name": "id",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "quarter",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "entity",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "product",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "amount",
+            "type": "DECIMAL(12,2)"
+          },
+          {
+            "name": "state",
+            "type": "VARCHAR"
+          }
+        ]
+      },
+      {
+        "relation": "product_map",
+        "null_marker": "__NULL__",
+        "columns": [
+          {
+            "name": "sku",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "flag",
+            "type": "VARCHAR"
+          }
+        ]
+      },
+      {
+        "relation": "approvals",
+        "null_marker": "__NULL__",
+        "columns": [
+          {
+            "name": "entity",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "decision",
+            "type": "VARCHAR"
+          }
+        ]
+      }
+    ],
+    "business_key": {
+      "relation": "ledger",
+      "column": "id"
+    },
+    "grain": {
+      "columns": [
+        "quarter",
+        "entity",
+        "product"
+      ],
+      "null_policy": "reject"
+    }
+  },
+  "title": "Enterprise CTE investigation",
+  "preview": [
+    {
+      "name": "ledger.csv",
+      "size": 220,
+      "headers": [
+        "id",
+        "quarter",
+        "entity",
+        "product",
+        "amount",
+        "state"
+      ],
+      "preview": [
+        [
+          "L1",
+          "Q1",
+          "E1",
+          "P1",
+          "10.00",
+          "posted"
+        ],
+        [
+          "L2",
+          "Q1",
+          "E2",
+          "P2",
+          "20.00",
+          "posted"
+        ],
+        [
+          "L3",
+          "Q1",
+          "E1",
+          "P3",
+          "5.00",
+          "posted"
+        ],
+        [
+          "L4",
+          "Q1",
+          "E1",
+          "P4",
+          "7.00",
+          "posted"
+        ],
+        [
+          "L5",
+          "Q1",
+          "E1",
+          "P1",
+          "100.00",
+          "draft"
+        ]
+      ],
+      "rows": 7,
+      "issue": null
+    },
+    {
+      "name": "product_map.csv",
+      "size": 45,
+      "headers": [
+        "sku",
+        "flag"
+      ],
+      "preview": [
+        [
+          "P1",
+          "Y"
+        ],
+        [
+          "P1",
+          "N"
+        ],
+        [
+          "P2",
+          "Y"
+        ],
+        [
+          "P3",
+          "Y"
+        ],
+        [
+          "P5",
+          "Y"
+        ]
+      ],
+      "rows": 6,
+      "issue": null
+    },
+    {
+      "name": "approvals.csv",
+      "size": 29,
+      "headers": [
+        "entity",
+        "decision"
+      ],
+      "preview": [
+        [
+          "E1",
+          "yes"
+        ],
+        [
+          "E2",
+          "no"
+        ]
+      ],
+      "rows": 2,
+      "issue": null
+    }
+  ],
+  "outline": {
+    "nodes": [
+      {
+        "id": "query:0",
+        "label": "posted",
+        "type": "scope",
+        "description": "CTE",
+        "fragment": {
+          "start": 5,
+          "end": 11,
+          "sql": "posted",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "relation:ledger",
+        "label": "ledger",
+        "type": "relation",
+        "description": "Detected source",
+        "fragment": {
+          "start": 70,
+          "end": 76,
+          "sql": "ledger",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "query:1",
+        "label": "catalog",
+        "type": "scope",
+        "description": "CTE",
+        "fragment": {
+          "start": 103,
+          "end": 110,
+          "sql": "catalog",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "relation:product_map",
+        "label": "product_map",
+        "type": "relation",
+        "description": "Detected source",
+        "fragment": {
+          "start": 142,
+          "end": 153,
+          "sql": "product_map",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "query:2",
+        "label": "mapped",
+        "type": "scope",
+        "description": "CTE",
+        "fragment": {
+          "start": 157,
+          "end": 163,
+          "sql": "mapped",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "query:3",
+        "label": "eligible",
+        "type": "scope",
+        "description": "CTE",
+        "fragment": {
+          "start": 297,
+          "end": 305,
+          "sql": "eligible",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "relation:approvals",
+        "label": "approvals",
+        "type": "relation",
+        "description": "Detected source",
+        "fragment": {
+          "start": 334,
+          "end": 343,
+          "sql": "approvals",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "query:4",
+        "label": "permitted",
+        "type": "scope",
+        "description": "CTE",
+        "fragment": {
+          "start": 370,
+          "end": 379,
+          "sql": "permitted",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "query:5",
+        "label": "filtered",
+        "type": "scope",
+        "description": "CTE",
+        "fragment": {
+          "start": 517,
+          "end": 525,
+          "sql": "filtered",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "query:6",
+        "label": "Output query",
+        "type": "root",
+        "description": "Root query",
+        "fragment": {
+          "start": 620,
+          "end": 627,
+          "sql": "quarter",
+          "precision": "exact_token"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "query:0",
+        "target_id": "relation:ledger",
+        "kind": "reads_relation",
+        "alias": "ledger"
+      },
+      {
+        "source_id": "query:1",
+        "target_id": "relation:product_map",
+        "kind": "reads_relation",
+        "alias": "product_map"
+      },
+      {
+        "source_id": "query:2",
+        "target_id": "query:0",
+        "kind": "reads_scope",
+        "alias": "s"
+      },
+      {
+        "source_id": "query:2",
+        "target_id": "query:1",
+        "kind": "reads_scope",
+        "alias": "c"
+      },
+      {
+        "source_id": "query:3",
+        "target_id": "relation:approvals",
+        "kind": "reads_relation",
+        "alias": "approvals"
+      },
+      {
+        "source_id": "query:4",
+        "target_id": "query:2",
+        "kind": "reads_scope",
+        "alias": "m"
+      },
+      {
+        "source_id": "query:4",
+        "target_id": "query:3",
+        "kind": "reads_scope",
+        "alias": "e"
+      },
+      {
+        "source_id": "query:5",
+        "target_id": "query:4",
+        "kind": "reads_scope",
+        "alias": "permitted"
+      },
+      {
+        "source_id": "query:6",
+        "target_id": "query:5",
+        "kind": "reads_scope",
+        "alias": "filtered"
+      }
+    ],
+    "relations": [
+      "approvals",
+      "ledger",
+      "product_map"
+    ],
+    "gaps": [],
+    "input_sha256": "122f3acaf540778e77a634110ac1ce9adc0733e8175bf55f10d543eee70ad8f1"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "profile": "native",
+  "sql": "SELECT CAST(date_trunc('month', t.tx_date) AS DATE) AS sales_month,\n       t.product, m.territory, SUM(t.amount) AS total\nFROM transactions AS t\nJOIN mappings AS m ON m.customer_id = t.customer_id\nGROUP BY CAST(date_trunc('month', t.tx_date) AS DATE), t.product, m.territory\n",
+  "configuration": {
+    "snapshot_id": "synthetic-sales",
+    "completeness": "complete",
+    "sources": [
+      {
+        "relation": "transactions",
+        "null_marker": "__NULL__",
+        "columns": [
+          {
+            "name": "tx_id",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "tx_date",
+            "type": "DATE"
+          },
+          {
+            "name": "product",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "amount",
+            "type": "DECIMAL(12,2)"
+          }
+        ]
+      },
+      {
+        "relation": "mappings",
+        "null_marker": "__NULL__",
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "VARCHAR"
+          },
+          {
+            "name": "territory",
+            "type": "VARCHAR"
+          }
+        ]
+      }
+    ],
+    "business_key": {
+      "relation": "transactions",
+      "column": "tx_id"
+    },
+    "comparator": {
+      "label": "Supplied synthetic reference",
+      "source_id": "synthetic-sales-reference",
+      "rows": [
+        {
+          "key": "T001",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "value": "10000.00"
+        },
+        {
+          "key": "T002",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "value": "20000.00"
+        },
+        {
+          "key": "T003",
+          "group": [
+            "2026-11-01",
+            "P001",
+            "North"
+          ],
+          "value": "5000.00"
+        }
+      ]
+    }
+  },
+  "title": "Invisible JOIN error",
+  "preview": [
+    {
+      "name": "transactions.csv",
+      "size": 145,
+      "headers": [
+        "tx_id",
+        "tx_date",
+        "product",
+        "customer_id",
+        "amount"
+      ],
+      "preview": [
+        [
+          "T001",
+          "2026-11-05",
+          "P001",
+          "C001",
+          "10000.00"
+        ],
+        [
+          "T002",
+          "2026-11-12",
+          "P001",
+          "C002",
+          "20000.00"
+        ],
+        [
+          "T003",
+          "2026-11-20",
+          "P001",
+          "C003",
+          "5000.00"
+        ]
+      ],
+      "rows": 3,
+      "issue": null
+    },
+    {
+      "name": "mappings.csv",
+      "size": 55,
+      "headers": [
+        "customer_id",
+        "territory"
+      ],
+      "preview": [
+        [
+          "C001",
+          "North"
+        ],
+        [
+          "C001",
+          "North"
+        ],
+        [
+          "C003",
+          "North"
+        ]
+      ],
+      "rows": 3,
+      "issue": null
+    }
+  ],
+  "outline": {
+    "nodes": [
+      {
+        "id": "query:0",
+        "label": "Output query",
+        "type": "root",
+        "description": "Root query",
+        "fragment": {
+          "start": 55,
+          "end": 66,
+          "sql": "sales_month",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "relation:transactions",
+        "label": "transactions",
+        "type": "relation",
+        "description": "Detected source",
+        "fragment": {
+          "start": 127,
+          "end": 139,
+          "sql": "transactions",
+          "precision": "exact_token"
+        }
+      },
+      {
+        "id": "relation:mappings",
+        "label": "mappings",
+        "type": "relation",
+        "description": "Detected source",
+        "fragment": {
+          "start": 150,
+          "end": 158,
+          "sql": "mappings",
+          "precision": "exact_token"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source_id": "query:0",
+        "target_id": "relation:transactions",
+        "kind": "reads_relation",
+        "alias": "t"
+      },
+      {
+        "source_id": "query:0",
+        "target_id": "relation:mappings",
+        "kind": "reads_relation",
+        "alias": "m"
+      }
+    ],
+    "relations": [
+      "mappings",
+      "transactions"
+    ],
+    "gaps": [],
+    "input_sha256": "24f7cabe2b98236d8e37c64807fb61f7e0e2ff0a4dffeba6c7fb0c7f7fccb582"
+  }
+}
