@@ -1,5 +1,7 @@
 # Codex pull request review
 
+**Status: configured, automatic delivery unverified.** The separate [deterministic SQL PR check](sql-pr-check.md) has its own validation record.
+
 ## Requirements and decision
 
 The organizer’s public page confirms the month-long contest and included Codex usage for the build. It does not specify the Automate rubric, mandatory triggers, or whether a GitHub Actions workflow is required. The project handoff lists Automate as a lifecycle stage, and the roadmap calls for evidence from an actual PR check. The owner reports that the detailed participant rubric is unavailable and that mandatory use of GitHub Actions or Codex reviews is unconfirmed. [Organizer page](https://www.geeksforgeeks.org/build-with-codex) · [Project handoff](../HANDOFF.md) · [Roadmap](../docs/planning/implementation-plan.md)
