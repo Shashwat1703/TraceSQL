@@ -10,7 +10,7 @@ from .static_limits import INPUT_BYTES
 
 EXIT_CODES = {
     Status.COMPLETED: 0,
-    Status.INCOMPLETE: 3,
+    Status.INCOMPLETE: 0,
     Status.UNSUPPORTED: 3,
     Status.REJECTED: 2,
     Status.FAILED: 1,
