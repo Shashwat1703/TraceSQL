@@ -62,7 +62,7 @@ Pending.
 
 ### Automate
 
-Pending.
+[Codex PR review preparation](evidence/codex-pr-review.md) records the integration options, local regression baseline and controlled PR design. Live review evidence is pending.
 
 ## Codex Capability Use and Fit (25 points)
 

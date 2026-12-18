@@ -78,3 +78,5 @@ T015-F adds runtime image integrity checks, holds the public live factory, and a
 T016-A extends Documentation with a beginner guide and guided synthetic investigations. The guide was verified locally in trusted-local and stored public-demo modes. [Lifecycle evidence](evidence/t016-a-user-guide.md)
 
 The T015 checkpoint was pushed as 9f1bf00. The exact commit passed the Windows [TraceSQL verification workflow](https://github.com/Shashwat1703/TraceSQL/actions/runs/50293171743). Public release remains on hold pending Linux acceptance.
+
+The owner approved native Codex PR review using an existing eligible allowance. Repository review rules, setup guidance and the verified production and feasibility baseline are recorded. Activation and the live PR trial are pending. [Requirements, trade-offs and local results](evidence/codex-pr-review.md)

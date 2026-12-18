@@ -8,3 +8,9 @@
 - Never fabricate evidence, test results, model settings, or development history. Update project progress and relevant evidence after meaningful tasks.
 - Never use confidential employer SQL, proprietary datasets, credentials, or production information. Use synthetic or approved public examples and keep machine-specific paths and private information out of public documentation.
 - Use narrowly scoped permissions. Obtain explicit owner approval before committing, pushing, merging, or deploying.
+
+## Code Review Rules
+
+- Flag changes that hide unsupported SQL or present partial analysis as complete. Preserve the report and exit-status contracts when checks or bindings cannot be assessed.
+- Flag debugger changes that alter the original SQL or its typed input snapshot, or change join multiplicity, NULL handling, or exact decimal reconciliation without an independently derived regression expectation.
+- Flag changes that let public routes execute caller-supplied SQL or load uploaded data outside the approved public mode, or bypass worker isolation, admission limits, or deadlines.
