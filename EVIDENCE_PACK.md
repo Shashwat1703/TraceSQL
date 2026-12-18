@@ -62,7 +62,9 @@ Pending.
 
 ### Automate
 
-Pending.
+[Codex PR review trial](evidence/codex-pr-review.md) records the native app setup, controlled PRs, independent CI, and manual finding. Automatic bot delivery remains unverified.
+
+[Deterministic SQL PR check](evidence/sql-pr-check.md) records the separate GitHub Actions check, controlled SQL fixtures, and advisory and opt-in policy verification.
 
 ## Codex Capability Use and Fit (25 points)
 

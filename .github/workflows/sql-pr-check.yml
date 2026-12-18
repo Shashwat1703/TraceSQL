@@ -1,0 +1,41 @@
+name: TraceSQL SQL PR check
+
+"on":
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tracesql-sql-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sql-review:
+    name: Review SQL changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.13.17'
+      - name: Publish SQL findings and coverage
+        env:
+          TRACESQL_PR_REQUIRE_COMPLETE: ${{ vars.TRACESQL_PR_REQUIRE_COMPLETE }}
+          TRACESQL_PR_BLOCK_RULES: ${{ vars.TRACESQL_PR_BLOCK_RULES }}
+        run: |
+          set -euo pipefail
+          base=$(git rev-parse --verify HEAD^1)
+          if ! git cat-file -e "$base:tools/sql_pr_check.py"; then
+            printf '## TraceSQL SQL PR check\n\nCoverage unavailable: the base commit does not yet contain the SQL PR checker.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          trusted=$(mktemp -d)
+          git archive "$base" src/tracesql pyproject.toml README.md examples/static examples/debugger tools/sql_pr_check.py | tar -xf - -C "$trusted"
+          python -I -m pip install --disable-pip-version-check --only-binary=:all: "$trusted"
+          python -I "$trusted/tools/sql_pr_check.py" "$base" HEAD >> "$GITHUB_STEP_SUMMARY"
