@@ -36,7 +36,6 @@ jobs:
             exit 0
           fi
           trusted=$(mktemp -d)
-          git archive "$base" src/tracesql pyproject.toml tools/sql_pr_check.py | tar -xf - -C "$trusted"
-          parser=$(python -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["project"]["dependencies"][0])' "$trusted/pyproject.toml")
-          python -I -m pip install --disable-pip-version-check --only-binary=:all: --no-deps "$parser"
+          git archive "$base" src/tracesql pyproject.toml README.md examples/static examples/debugger tools/sql_pr_check.py | tar -xf - -C "$trusted"
+          python -I -m pip install --disable-pip-version-check --only-binary=:all: "$trusted"
           python -I "$trusted/tools/sql_pr_check.py" "$base" HEAD >> "$GITHUB_STEP_SUMMARY"

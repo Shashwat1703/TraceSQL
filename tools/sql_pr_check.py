@@ -2,12 +2,9 @@
 
 import argparse
 import os
-from pathlib import Path
 import subprocess
 import sys
 
-# The workflow extracts this script and its imports from the base commit.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tracesql.report import Status
 from tracesql.static import analyze, normalize_sql
 from tracesql.static_limits import INPUT_BYTES
