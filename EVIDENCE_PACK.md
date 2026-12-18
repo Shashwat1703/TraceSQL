@@ -64,6 +64,8 @@ Pending.
 
 [Codex PR review trial](evidence/codex-pr-review.md) records the native app setup, controlled PRs, independent CI, and manual finding. Automatic bot delivery remains unverified.
 
+[Deterministic SQL PR check](docs/guides/sql-pr-check.md) documents the separate GitHub Actions check and its advisory policy.
+
 ## Codex Capability Use and Fit (25 points)
 
 Use the [capability log](evidence/capability-log.md) to record the capability used, why it fit the task, and the observed outcome. Identify owner-reported entries and attach original references when available.
