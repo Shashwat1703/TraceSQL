@@ -62,7 +62,7 @@ Pending.
 
 ### Automate
 
-[Codex PR review preparation](evidence/codex-pr-review.md) records the integration options, local regression baseline and controlled PR design. Live review evidence is pending.
+[Codex PR review trial](evidence/codex-pr-review.md) records the native app setup, controlled PRs, independent CI, and manual finding. Automatic bot delivery remains unverified.
 
 ## Codex Capability Use and Fit (25 points)
 
