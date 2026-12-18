@@ -1,27 +1,90 @@
 {% extends "base.html" %}
-{% from "components.html" import badge, icon %}
 {% block content %}
-<div class="content interior">
-  <header class="page-heading"><div class="eyebrow">{{ icon('book', 15) }} Workbench guide</div><h1>Documentation</h1>
-    <p>Choose the right investigation mode and read what its report can establish.</p></header>
-  <div class="mode-grid doc-grid">
-    <section class="feature-card"><div><h2>SQL Static Analysis</h2>
-      <p>Read Databricks SQL structure, findings and coverage. Use the fixture selector to compare a completed report, an incomplete report and a rejected input.</p>
-      <a class="text-link" href="{{ github }}/blob/main/docs/guides/static-xray.md">Static v1.0 contract {{ icon('external', 13) }}</a></div></section>
-    <section class="feature-card"><div><h2>Data Debugger</h2>
-      <p>Data-backed reports describe evidence from a typed DuckDB snapshot. Native v1.1 supports a comparator, v1.2 adds CSV ingestion provenance, and v1.3 records generalized checkpoints.</p>
-      <a class="text-link" href="{{ github }}/blob/main/docs/guides/data-debugger.md">Data Debugger workflow and limits {{ icon('external', 13) }}</a></div></section>
-  </div>
-  <section class="doc-evidence"><h2>Reading evidence</h2>
-    <dl>
-      <dt>{{ badge('structural_fact') }}</dt><dd>Established from SQL within supported coverage.</dd>
-      <dt>{{ badge('conditional_risk') }}</dt><dd>A possible consequence that depends on the report’s assumptions.</dd>
-      <dt>{{ badge('data_observation') }}</dt><dd>Measured against the supplied snapshot and its declared population.</dd>
-      <dt>{{ badge('business_dependent') }}</dt><dd>Depends on an intended business definition, such as expected grain.</dd>
-    </dl>
+<article class="content interior user-guide">
+  <header class="page-heading">
+    <h1>Documentation</h1>
+    <p>Learn how to investigate SQL structure, trace changes in data, and read the limits of a TraceSQL report.</p>
+  </header>
+  <nav class="guide-contents" aria-label="User guide contents">
+    <ul>
+      <li><a href="#modes">Choose a workbench</a></li>
+      <li><a href="#static">Read a static report</a></li>
+      <li><a href="#debugger">Set up a data investigation</a></li>
+      <li><a href="#results">Interpret debugger results</a></li>
+      <li><a href="#practice">Guided investigations</a></li>
+    </ul>
+  </nav>
+
+  <section id="modes">
+    <h2>Choose a workbench</h2>
+    <p><strong>SQL Static Analysis</strong> inspects supported Databricks SQL text. Use it to understand how a query is built, trace the tables and query blocks it reads, and find patterns worth investigating. It has no data or catalog and does not execute SQL.</p>
+    <p><strong>Data Debugger</strong> runs a supported DuckDB SELECT against a typed snapshot of CSV data in trusted local mode. Use it to measure row changes, trace matches and filters, or compare results with a supplied reference.</p>
+    <p><strong>Local mode</strong> binds to loopback and supports live static analysis, CSV uploads and diagnostic runs. Use synthetic or approved data. <strong>Public demo mode</strong> serves stored synthetic reports. Custom SQL submissions, CSV uploads and diagnostic runs are unavailable in the public demo. Public live analysis remains on hold pending Linux acceptance.</p>
   </section>
-  <section class="doc-evidence"><h2>Runtime modes</h2>
-    <p>Local mode enables analysis, CSV uploads and diagnostic runs on loopback. Public demo mode serves stored synthetic previews from the Example Library. Public static mode also accepts SQL for isolated, parser-only analysis.</p>
+
+  <section id="static">
+    <h2>Read a static report</h2>
+    <ol>
+      <li>In local mode, open <a href="{{ url_for('static_xray') }}">SQL Static Analysis</a>, load an example or enter SQL, then select <strong>Analyze SQL</strong>. In the public demo, open a stored report from the <a href="{{ url_for('examples') }}">Example Library</a>.</li>
+      <li>In the live workbench, use SQL Structure to pick a statement or query block. In the Dependency Explorer, select a node or switch to the table to follow the same relationships. A CTE is a named query block introduced by WITH. Follow the relationships from a query block to the inputs it reads. Use the source jump when a verified SQL location is available.</li>
+      <li>Select a finding and read <strong>Finding Details</strong>. Start with the SQL excerpt and possible consequence. Read the assumptions and verification guidance before changing your query.</li>
+      <li>Read <strong>Coverage</strong>. A completed report finished the supported checks. An incomplete report can contain valid findings alongside gaps, such as an unresolved template input. A rejected report tells you why the input could not be analyzed. A quiet report does not establish correctness.</li>
+    </ol>
+    <h3>How much does the evidence establish?</h3>
+    <ul>
+      <li><strong>Structural fact.</strong> Visible directly in supported SQL, such as a wildcard projection.</li>
+      <li><strong>Conditional risk.</strong> A possible effect under stated assumptions, such as a JOIN repeating amounts when one row matches several partners.</li>
+      <li><strong>Schema- or data-dependent.</strong> Check column definitions or actual rows to resolve the question.</li>
+      <li><strong>Business-dependent.</strong> Requires an intended business definition, such as what one output row should represent.</li>
+      <li><strong>Data observation.</strong> Measured by the Data Debugger for the supplied snapshot and declared population.</li>
+    </ul>
+    <p><a href="{{ github }}/blob/main/docs/guides/static-xray.md">Static report contract and supported checks</a></p>
   </section>
-</div>
+
+  <section id="debugger">
+    <h2>Set up a data investigation</h2>
+    <ol>
+      <li>In local Data Debugger, enter one supported DuckDB SELECT. Under <strong>Dataset Mapping</strong>, add UTF-8 CSV files with headers and map one file to each source relation. Inspect the preview to confirm the file matches the relation.</li>
+      <li>Declare each column as <code>VARCHAR</code> for text, <code>DATE</code> for calendar dates or <code>DECIMAL(p,s)</code> for exact numbers. Pick a nonempty NULL marker for each file. The whole cell must match the marker to count as NULL.</li>
+      <li>Name the snapshot and declare whether the supplied population is complete, partial or unknown. If a profile uses a <strong>business key</strong>, choose the text column that identifies source rows for attribution, such as <code>tx_id</code>. A JOIN may use a different column, such as <code>customer_id</code>. The native profiles require a source key. The Generalized profile can run without one.</li>
+      <li>For Generalized, optionally declare an <strong>output grain</strong>, such as one row per date, product and territory. Enter the output column names together. Read duplicate and NULL checks using that declaration and the selected NULL policy.</li>
+      <li>Choose <strong>Validate Configuration</strong>, then <strong>Run Diagnostics</strong> and <strong>View Results</strong>. If you edit SQL, files or settings, validate again. Use <strong>Export JSON</strong> to save the report.</li>
+    </ol>
+    <p>Native comparator and CSV-native support a flat SELECT with up to one supported JOIN. Generalized supports bounded nonrecursive CTEs and sequential JOINs. File validation and execution have separate limits. <a href="{{ github }}/blob/main/docs/guides/data-debugger.md">Data Debugger profiles, CSV limits and references</a></p>
+  </section>
+
+  <section id="results">
+    <h2>Interpret debugger results</h2>
+    <ul>
+      <li>Start with <strong>Final Output</strong> and <strong>Coverage &amp; Provenance</strong>. Check the snapshot, baseline status and any missing or partial evidence before interpreting rows or totals.</li>
+      <li>In Generalized results, select a CTE in the graph or a stage in the checkpoint table. A checkpoint describes a logical step. Compare the incoming left-row count with joined output, then check match bins for left rows with zero, one or several partners. At WHERE, only TRUE rows survive. At GROUP BY, compare the reported group count separately from input rows.</li>
+      <li>In native comparator results, a <strong>comparator</strong> is a supplied reference for expected contributions. Check <strong>Business Keys</strong> for missing and repeated matches, and <strong>Contributions</strong> for signed differences, absent values and NULLs. When reconciliation is complete, the waterfall connects the reference total to the observed total. Its conclusion applies to the supplied reference and snapshot.</li>
+      <li>In Generalized results, check <strong>Business Grain</strong> for duplicate or NULL combinations. A measured grain result describes the declared columns in this output. Coverage explains where details were omitted or unavailable.</li>
+    </ul>
+  </section>
+
+  <section id="practice">
+    <h2>Guided investigations</h2>
+    <h3>Find what an unresolved input leaves unknown</h3>
+    <ol>
+      <li>Open the <a href="{{ url_for('static_xray').include_query_params(fixture='incomplete') }}">stored unresolved-template report</a>. Select the literal NULL comparison finding and read the excerpt.</li>
+      <li>Open Coverage and locate the unresolved input. Explain why the visible NULL comparison can be analyzed while some checks that depend on the template remain incomplete.</li>
+      {% if mode == 'local' %}
+      <li>Open <a href="{{ url_for('static_xray').include_query_params(example='parcel-scorecard') }}">Parcel scorecard</a> and select Analyze SQL. Follow the CTE relationships in the graph, then compare the findings with the remaining coverage gaps.</li>
+      {% endif %}
+    </ol>
+    <h3>Find a missed match and a repeated contribution</h3>
+    <ol>
+      <li>Open <a href="{{ url_for('debugger').include_query_params(example='native') }}">Invisible JOIN error</a>. In local mode, inspect the prefilled mapping and key, validate and run the example. In public demo mode the workspace loads its stored report.</li>
+      <li>Open View Results. Compare the incoming row count and JOIN output, then inspect Business Keys. Find the missing mapping and the repeated mapping that leave the total JOIN row count unchanged.</li>
+      <li>Read the comparator reconciliation. The missing contribution removes 20,000.00 and the repeated contribution adds 10,000.00, for a net change of −10,000.00 against the reference.</li>
+    </ol>
+    <h3>Follow a pipeline and check its output grain</h3>
+    <ol>
+      <li>Open <a href="{{ url_for('debugger').include_query_params(example='enterprise') }}">Enterprise CTE investigation</a>. In local mode, validate and run the prefilled example. The public demo loads the stored result.</li>
+      <li>In View Results, select a CTE and a JOIN checkpoint. Compare incoming rows, matches and output rows. Select a filter checkpoint to see what its predicate keeps.</li>
+      <li>Open Business Grain and trace the final output back to the declared quarter, entity and product combination. Use Coverage &amp; Provenance to see which details the report supports.</li>
+    </ol>
+  </section>
+</article>
 {% endblock %}

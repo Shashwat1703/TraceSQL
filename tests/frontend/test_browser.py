@@ -46,7 +46,7 @@ def test_navigation_brand_assets_and_page_bounds(browser, servers, size):
                 new Promise((_, reject) => setTimeout(() => reject(Error("Logo decode timeout")), 5000))
             ])""")
             assert image.evaluate("(image) => image.complete && image.naturalWidth > 0")
-            expect(page.get_by_text("Local mode", exact=True)).to_be_visible()
+            expect(page.get_by_role("banner").get_by_text("Local mode", exact=True)).to_be_visible()
             expect(page.get_by_role("link", name="GitHub", exact=True)).to_have_attribute(
                 "href", "https://github.com/Shashwat1703/TraceSQL"
             )
@@ -271,3 +271,44 @@ def test_source_navigation_offsets_use_normalized_code_points(browser, servers):
                     sourceRange(input, {sql: 'abc', precision: 'regenerated'})];
         }""")
         assert result == [{"start": 10, "end": 13}, None, None]
+
+@pytest.mark.parametrize("mode,width", [("local", 1920), ("local", 1366), ("public-demo", 1440), ("public-demo", 390)])
+def test_user_guide_navigation_and_layout(browser, servers, mode, width):
+    base = servers[mode]
+    with browser.new_context(viewport={"width": width, "height": 900}) as context:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        assert page.goto(base).ok
+        page.get_by_role("link", name="Documentation", exact=True).click()
+        guide = page.locator(".user-guide")
+        expect(guide.get_by_role("heading", name="Documentation")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        jump = guide.get_by_role("link", name="Guided investigations")
+        jump.focus()
+        jump.press("Enter")
+        assert page.url.endswith("#practice")
+        expect(guide.get_by_role("heading", name="Guided investigations")).to_be_visible()
+        for anchor in guide.get_by_role("link").all():
+            href = anchor.get_attribute("href")
+            if href.startswith("#"):
+                assert page.locator(href).count() == 1
+            elif href.startswith(base + "/"):
+                assert context.request.get(href).ok, href
+            else:
+                assert href.rsplit("/", 1)[-1] in {"static-xray.md", "data-debugger.md"}
+                assert (ROOT / "docs/guides" / href.rsplit("/", 1)[-1]).is_file()
+        for name, selector in [
+            ("Invisible JOIN error", "[data-example='native']"),
+            ("Enterprise CTE investigation", "[data-example='enterprise']"),
+        ]:
+            page.goto(base + "/documentation")
+            guide.get_by_role("link", name=name).click()
+            expect(page.locator(selector)).to_be_visible()
+            if mode == "public-demo":
+                expect(page.get_by_role("button", name="View Results", exact=True)).to_be_enabled()
+                assert page.locator("input[type=file]").count() == 0
+        page.goto(base + "/documentation")
+        expect(guide.get_by_role("link", name="Parcel scorecard", exact=True)).to_have_count(1 if mode == "local" else 0)
+        assert not errors
+        capture(page, f"user-guide-{mode}-{width}.png")

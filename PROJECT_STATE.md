@@ -74,3 +74,7 @@ T014-B adds opt-in private feedback collection through the shared header, with r
 GitHub records T014-A and T014-B as merged into `main`. T015-R reviewed the uncommitted public shipping candidate. Public live analysis and deployment are on hold for runtime integrity, Linux containment and host acceptance. Integration is conditional. Both complete Edge runs reproduced a Windows loopback rejection failure. All 604 production and feasibility tests passed. The stored-only public demo is the fallback candidate. [Independent review](evidence/t015-r.md) · [Linux acceptance and rollback](docs/guides/public-shipping.md#linux-operator-checklist)
 
 T015-F adds runtime image integrity checks, holds the public live factory, and addresses the loopback, browser, build and dependency findings. The owner approved T015 as a development checkpoint after the [focused retest](evidence/t015-f-retest.md). Public release remains on hold pending actual Linux acceptance. [Remediation evidence](evidence/t015-f.md)
+
+T016-A extends Documentation with a beginner guide and guided synthetic investigations. The guide was verified locally in trusted-local and stored public-demo modes. [Lifecycle evidence](evidence/t016-a-user-guide.md)
+
+The T015 checkpoint was pushed as 9f1bf00. The exact commit passed the Windows [TraceSQL verification workflow](https://github.com/Shashwat1703/TraceSQL/actions/runs/50293171743). Public release remains on hold pending Linux acceptance.

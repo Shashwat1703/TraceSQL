@@ -93,3 +93,5 @@ The [problem statement](PROBLEM_STATEMENT.md) records the owner's SQL debugging 
 Prefer actual commits, pull requests, test results, workflow execution records, and original session evidence over unsupported summaries. Screenshots are optional and need not cover each prompt or response. Use only material approved for public sharing.
 
 [T015-F public shipping remediation](evidence/t015-f.md) records the runtime integrity checks, transport regressions, dependency checks and fresh-wheel verification.
+
+[T016-A workbench user guide](evidence/t016-a-user-guide.md) records the guide scope, targeted browser verification and representative captures.
